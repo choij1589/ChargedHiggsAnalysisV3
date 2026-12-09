@@ -65,6 +65,11 @@ def _build_parser():
     p.add_argument("--plot-only", action="store_true", dest="plot_only",
                    help="Skip tree reads; load cached fine-mass hists from "
                         "{fitdiag}/cached/ and only re-render plots.")
+    p.add_argument("--private-work", action="store_true", dest="private_work",
+                   help="thesis label 'Private work (CMS data)' instead of 'CMS "
+                        "Preliminary'; draws the pre-fit stacks only, as PDF under "
+                        "plots/PW/templates_prefit/{[PNet_]masspoint}/, with "
+                        "thesis wording (no yields or fit-stage tags)")
     p.add_argument("--debug", action="store_true")
     return p
 
@@ -119,6 +124,9 @@ def _compute_paths():
     FITDIAG_PATH = (f"{FITDIAG_DIR}/fitDiagnostics."
                     f"{args.masspoint}.{method_segment}.root")
     OUTPUT_DIR = f"{FITDIAG_DIR}/plots_mass"
+    if getattr(args, "private_work", False):
+        tag = f"PNet_{args.masspoint}" if args.method == "ParticleNet" else args.masspoint
+        OUTPUT_DIR = f"{WORKDIR}/SignalRegionStudyV4/plots/PW/templates_prefit/{tag}"
     CACHE_DIR = f"{FITDIAG_DIR}/cached"
     CACHE_PATH = f"{CACHE_DIR}/fine_hists_bw{args.bin_width}.root"
 
@@ -304,6 +312,30 @@ CHANNEL_LATEX = {
     "SR3Mu":    "#mu#mu#mu", # 3 muons
     "TTZ2E1Mu": "ee#mu",     # OS dielectron (Z->ee) + 1 muon
 }
+
+
+# --private-work (thesis): non-approved data figure, so "Private work (CMS data)"
+# replaces the CMS mark in the extra-text style, as in DiLepton/python/plot.py
+# and TriLepton/python/paper_plotting.py. Only the wording changes.
+PRIVATE_WORK_TEXT = "Private work (CMS data)"
+PW_BKG_LABELS = {
+    "nonprompt": "Nonprompt",
+    "WZ": "WZ",
+    "ZZ": "ZZ",
+    "ttW": "t#bar{t}W",
+    "ttZ": "t#bar{t}Z",
+    "ttH": "t#bar{t}H",
+    "tZq": "tZq",
+    "others": "Others",
+    "conversion": "Conversion",
+}
+PW_X_TITLE = "m(#mu^{+}#mu^{-}) [GeV]"
+PW_RATIO_TITLE = "Data / pred."
+PW_SYST_LABEL = "Stat. #oplus syst. unc."
+
+
+def _private_work():
+    return bool(getattr(args, "private_work", False))
 
 
 def masspoint_label(masspoint):
@@ -761,6 +793,21 @@ def _make_stack(target, agg_data, agg_bkgs, agg_signal, label_top, out_path,
         "legendTextSize": 0.035,
         "colors": colors,
     })
+    if _private_work():
+        CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+        config["extraText"] = ""
+        config["xTitle"] = PW_X_TITLE
+        config["rTitle"] = PW_RATIO_TITLE
+        config["systSrc"] = PW_SYST_LABEL
+        # The private-work line is wider than "CMS"; lower the legend so its
+        # first row clears it.
+        config["legend"] = [0.48, 0.575, 0.95, 0.835]
+        if target.era_scope in ("Run2", "Run3"):
+            config["run_label"] = (f"Run {target.era_scope[-1]}, "
+                                   f"{_LUMI_CONFIG[target.era_scope]['combined']:g} fb^{{#minus1}}")
+        agg_data.SetTitle("Data")
+        # Legend labels are the dict keys; colours were fixed above.
+        agg_bkgs = {PW_BKG_LABELS.get(b, b): h for b, h in agg_bkgs.items()}
     plotter = select_comparison_cls(target.era_scope)(agg_data, agg_bkgs, config)
     apply_uncertainty_hist(plotter.systematics, uncertainty_hist)
     plotter.drawPadUp()
@@ -776,16 +823,19 @@ def _make_stack(target, agg_data, agg_bkgs, agg_signal, label_top, out_path,
             agg_signal.Draw("HIST SAME")
         for obj in ROOT.gPad.GetListOfPrimitives():
             if obj.InheritsFrom("TLegend"):
-                obj.AddEntry(agg_signal, f"Signal ({agg_signal.Integral():.1f})", "l")
+                sig_label = ("Signal" if _private_work()
+                             else f"Signal ({agg_signal.Integral():.1f})")
+                obj.AddEntry(agg_signal, sig_label, "l")
                 break
 
     plotter.drawPadDown()
     plotter.canv.cd()
     CMS.drawText(scope_label(target.channel_scope),
                  posX=0.2, posY=0.8, font=42, align=0, size=0.04)
-    blind = _blinding_label()
-    line = label_top + (f" ({blind})" if blind else "")
-    CMS.drawText(line, posX=0.2, posY=0.76, font=62, align=0, size=0.032)
+    if not _private_work():
+        blind = _blinding_label()
+        line = label_top + (f" ({blind})" if blind else "")
+        CMS.drawText(line, posX=0.2, posY=0.76, font=62, align=0, size=0.032)
 
     _overdraw_lumi_header(plotter.canv, target)
 
@@ -798,6 +848,8 @@ def _make_stack(target, agg_data, agg_bkgs, agg_signal, label_top, out_path,
 
 def make_postfit_stack(target, agg_data, post_bkgs, post_signal, fit_type,
                        uncertainty_hist=None):
+    if _private_work():
+        return
     fit_label = "B-only" if fit_type == "b" else "S+B"
     out = f"{OUTPUT_DIR}/postfit_{fit_type}_mass_{target.era_scope}_{target.channel_scope}.png"
     _make_stack(target, agg_data, post_bkgs, post_signal,
@@ -808,7 +860,8 @@ def make_postfit_stack(target, agg_data, post_bkgs, post_signal, fit_type,
 
 def make_prefit_stack(target, agg_data, pre_bkgs, pre_signal,
                       uncertainty_hist=None):
-    out = f"{OUTPUT_DIR}/prefit_mass_{target.era_scope}_{target.channel_scope}.png"
+    ext = "pdf" if _private_work() else "png"
+    out = f"{OUTPUT_DIR}/prefit_mass_{target.era_scope}_{target.channel_scope}.{ext}"
     _make_stack(target, agg_data, pre_bkgs, pre_signal,
                 label_top="Pre-fit",
                 out_path=out,
@@ -816,6 +869,8 @@ def make_prefit_stack(target, agg_data, pre_bkgs, pre_signal,
 
 
 def make_prefit_vs_postfit(target, agg_total_pre, agg_total_post, fit_type):
+    if _private_work():
+        return
     if agg_total_pre.Integral() <= 0:
         return
     pre_int = agg_total_pre.Integral()

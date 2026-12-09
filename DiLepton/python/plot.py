@@ -21,6 +21,12 @@ parser.add_argument("--exclude", default=None, type=str, help="exclude weight")
 parser.add_argument("--debug", default=False, action="store_true", help="debug mode")
 parser.add_argument("--private-work", default=False, action="store_true", dest="private_work",
                     help="thesis label 'Private work (CMS data)' instead of 'CMS Preliminary'; writes PW/<histkey>.pdf (central only)")
+parser.add_argument("--no-legend", default=False, action="store_true", dest="no_legend",
+                    help="no legend in the plot; the legend is published as a separate panel (thesis)")
+parser.add_argument("--legend-panel", default=False, action="store_true", dest="legend_panel",
+                    help="also write the legend alone as <outdir>/legend.pdf, sized like one plot")
+parser.add_argument("--logy", default=False, action="store_true",
+                    help="log scale on the y axis, so that the small backgrounds are visible")
 args = parser.parse_args()
 if args.private_work and args.exclude:
     parser.error("--private-work makes central plots only; drop --exclude")
@@ -37,6 +43,9 @@ missing_logger = setup_missing_histogram_logging(args)
 with open("configs/histkeys.json") as f:
     config = json.load(f)[args.histkey]
 config["era"] = args.era
+if args.channel == "EMU" and "xTitle" in config:
+    # One electron and one muon per event, so no ordering index on the axis.
+    config["xTitle"] = config["xTitle"].replace("(e1)", "(e)").replace("(#mu1)", "(#mu)")
 config["rTitle"] = "Obs. / Pred."
 config["systSrc"] = "Stat.+Syst."
 # Legend box and text size shared with the TriLepton paper-style figures.
@@ -59,6 +68,8 @@ config["dataErrorX0"] = True
 # CMS logo, in the extra-text style (font 52, 0.76 of the logo size). Simulation-only
 # figures would say "(CMS simulation)" instead. The luminosity header is kept.
 PRIVATE_WORK_TEXT = "Private work (CMS data)"
+PW_LABEL_POS = (0.21, 0.87)   # upper pad NDC, top-left of the text
+PW_LABEL_SIZE = 0.055
 if args.private_work:
     CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
     config["extraText"] = ""
@@ -95,6 +106,12 @@ if args.private_work:
     config["channelPosY"] = 0.75
     config["channelPosX"] = 0.22
     config["channelSize"] = 0.063   # same as the TriLepton captions
+    # Thesis (Final review, 04-FLT-005): no "DiLepton CR" jargon, only the lepton
+    # flavours; header "Run 2, 138 fb^-1 (13 TeV)" with a space in the run name.
+    config["channel"] = config.pop("region")
+    config["channelFont"] = 42
+    if args.era in ("Run2", "Run3"):
+        config["run_label"] = f"Run {args.era[-1]}, {LumiInfo[args.era]:g} fb^{{#minus1}}"
 
 # Load configurations
 ERA_SAMPLES, ERA_SYSTEMATICS = load_era_configs(args, era_list)
@@ -225,7 +242,7 @@ BKG_COLORS = {
     "W": PALETTE_LONG[3],
     "ST": PALETTE_LONG[4],
 }
-BKG_LABELS = {"W": "W", "VV": "Diboson", "ST": "Single t", "TT": "t#bar{t}", "Z": "Drell-Yan"}
+BKG_LABELS = {"W": "W+jets", "VV": "Diboson", "ST": "Single t", "TT": "t#bar{t}", "Z": "Drell-Yan"}
 # Keyed by legend label, with colours collected alongside so they stay aligned
 # with the categories that actually survived.
 BKGs = {}
@@ -236,7 +253,87 @@ for name in BKG_ORDER:
     BKGs[BKG_LABELS[name]] = temp_dict[name]
     config["colors"].append(BKG_COLORS[name])
 
+if args.private_work:
+    # y axis title with the bin width after rebinning (thesis, 04-FLT-005)
+    width = data.GetXaxis().GetBinWidth(1) * config.get("rebin", 1)
+    xtitle = config.get("xTitle", "")
+    if xtitle.startswith("N_{"):
+        config["yTitle"] = "Events"
+    elif xtitle.endswith("[GeV]"):
+        config["yTitle"] = f"Events / {width:g} GeV"
+    else:
+        config["yTitle"] = f"Events / {width:g}"
+
+if args.logy:
+    config["logy"] = True
+    # Floor at half the smallest positive bin of the lowest stacked background,
+    # so that every background is visible, and ceiling such that the tallest
+    # bin sits at two thirds of the log range, leaving room for the labels.
+    def in_range_contents(hist):
+        lo, hi = config.get("xRange", [None, None])[0], config.get("xRange", [None, None])[-1]
+        for ibin in range(1, hist.GetNbinsX() + 1):
+            center = hist.GetBinCenter(ibin)
+            if lo is not None and not (lo <= center <= hi):
+                continue
+            yield hist.GetBinContent(ibin)
+    bottom = BKGs[next(iter(BKGs))]
+    total = sum_histograms(list(BKGs.values()), "total_for_range")
+    positive = [c for c in in_range_contents(bottom) if c > 0]
+    ymin = max(0.5 * min(positive), 1e-1) if positive else 1e-1
+    ymax_data = max(max(in_range_contents(total)), max(in_range_contents(data)))
+    ymax_data *= config.get("rebin", 1)
+    ymax = ymin * pow(ymax_data / ymin, 1.5)
+    config["yRange"] = [ymin, ymax]
+if args.no_legend or args.legend_panel:
+    # The legend is shown once, in its own panel of the figure grid, and the
+    # channel label takes its place in the upper right corner.
+    config["drawLegend"] = False
+    config["channelPosX"] = 0.80
+    config["channelPosY"] = 0.80
+    config["channelAlign"] = 22
+    # Larger labels, since the plots are shown three to a row in the thesis.
+    config["channelSize"] = 0.080
+    # cmsstyle puts its label 3.5% of the frame from the corner, on the axis
+    # ticks, so the "Private work" label is drawn here instead, further in.
+    if args.private_work:
+        CMS.SetCmsText("")
+    # The x axis title is lowered clear of the tick labels, as in the paper.
+    config["xTitleOffset"] = 1.05
+
 plotter = ComparisonCanvas(data, BKGs, config)
+if args.logy:
+    # ComparisonCanvas sets the log-scale y range but leaves the pad linear.
+    plotter.canv.cd(1).SetLogy()
 plotter.drawPadUp()
+if (args.no_legend or args.legend_panel) and args.private_work:
+    plotter.canv.cd(1)
+    CMS.drawText(PRIVATE_WORK_TEXT, posX=PW_LABEL_POS[0], posY=PW_LABEL_POS[1],
+                 font=52, align=13, size=PW_LABEL_SIZE)
 plotter.drawPadDown()
 plotter.canv.SaveAs(OUTPUTPATH)
+
+if args.legend_panel:
+    # The plot's own legend, with the same entries and styles, drawn alone on a
+    # canvas of the same size so that it fills one cell of the figure grid.
+    LEGEND_TEXT_SIZE = 0.055
+    LEGEND_ROW_SPACING = 1.55
+    width, height = plotter.canv.GetWindowWidth(), plotter.canv.GetWindowHeight()
+    lcanv = ROOT.TCanvas("legend_panel", "legend_panel", 50, 50, width, height)
+    lcanv.SetFillColor(0)
+    lcanv.SetBorderMode(0)
+    lcanv.cd()
+    entries = [(e.GetObject(), e.GetLabel(), e.GetOption())
+               for e in plotter.leg.GetListOfPrimitives()]
+    half = 0.5 * LEGEND_TEXT_SIZE * LEGEND_ROW_SPACING * len(entries)
+    leg = ROOT.TLegend(0.25, 0.5 - half, 0.80, 0.5 + half)
+    leg.SetBorderSize(0)
+    leg.SetFillStyle(0)
+    leg.SetTextFont(42)
+    leg.SetTextSize(LEGEND_TEXT_SIZE)
+    leg.SetMargin(0.30)
+    for obj, label, option in entries:
+        leg.AddEntry(obj, label, option)
+    leg.Draw()
+    lcanv.Update()
+    logging.debug(f"legend panel {lcanv.GetWw()}x{lcanv.GetWh()}, NDC y {leg.GetY1NDC():.3f}-{leg.GetY2NDC():.3f}, rows {leg.GetNRows()}")
+    lcanv.SaveAs(os.path.join(os.path.dirname(OUTPUTPATH), "legend.pdf"))

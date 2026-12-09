@@ -88,6 +88,11 @@ def parse_args():
     parser.add_argument("--blind", action="store_true",
                         help="Asimov mode ({method}_blind segment); "
                              "unblind is the V4 default")
+    parser.add_argument("--private-work", action="store_true", dest="private_work",
+                        help="Thesis version: 'Private work (CMS data)' label, "
+                             "plotPostfitMass.py --private-work wording, no "
+                             "method name on the panel, PDF only. Use with "
+                             "--output-dir plots/PW/postfit_summary")
     return parser.parse_args()
 
 
@@ -766,6 +771,13 @@ def apply_summary_canvas_size(plotter, args, mhc):
         plotter.leg.SetY1NDC(0.62)
         plotter.leg.SetX2NDC(0.99)
     plotter.leg.SetY2NDC(0.89)
+    if getattr(args, "private_work", False) and not args.signal_region_style:
+        # Same drop as the square private-work legend (see draw_stack), and
+        # clear of the upper ParticleNet-window guide at mHc = 160.
+        plotter.leg.SetX1NDC(0.70)
+        plotter.leg.SetX2NDC(0.95)
+        plotter.leg.SetY1NDC(0.575)
+        plotter.leg.SetY2NDC(0.835)
     if hasattr(plotter.leg, "SetColumnSeparation"):
         plotter.leg.SetColumnSeparation(0.02)
     return is_wide
@@ -855,6 +867,22 @@ def draw_stack(data, backgrounds, signals, label_top, out_base,
         "legendTextSize": legend_text_size,
         "colors": colors,
     })
+    private_work = getattr(args, "private_work", False)
+    if private_work:
+        # Wording and label as plotPostfitMass.py --private-work; colours were
+        # fixed above from the internal keys, before the relabel.
+        pm.CMS.SetCmsText(pm.PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+        config["extraText"] = ""
+        config["xTitle"] = pm.PW_X_TITLE
+        config["rTitle"] = pm.PW_RATIO_TITLE
+        config["systSrc"] = pm.PW_SYST_LABEL
+        # The private-work line is wider than "CMS"; lower the legend so its
+        # first row clears it.
+        config["legend"] = [0.48, 0.575, 0.95, 0.835]
+        data = data.Clone(f"{data.GetName()}_pw")
+        data.SetDirectory(0)
+        data.SetTitle("Data")
+        backgrounds = {pm.PW_BKG_LABELS.get(b, b): h for b, h in backgrounds.items()}
     plotter = pm.select_comparison_cls(era)(data, backgrounds, config)
     is_wide = apply_summary_canvas_size(plotter, args, mhc)
     plotter.drawPadUp()
@@ -867,7 +895,7 @@ def draw_stack(data, backgrounds, signals, label_top, out_base,
     scope_text = "Signal Region" if args.signal_region_style else pm.scope_label(channel)
     pm.CMS.drawText(scope_text, posX=0.2, posY=0.80, font=42, align=0, size=0.04)
     mass_label = f"m_{{H^{{+}}}} = {mhc} GeV"
-    if is_wide and not args.signal_region_style:
+    if is_wide and not args.signal_region_style and not private_work:
         mass_label += f", {method}"
     if args.signal_region_style:
         pm.CMS.drawText(pm.scope_label(channel), posX=0.2, posY=0.76,
@@ -884,7 +912,7 @@ def draw_stack(data, backgrounds, signals, label_top, out_base,
     apply_summary_axis_offsets(plotter.canv, is_wide, signal_region_style=args.signal_region_style)
     overdraw_summary_lumi_header(plotter.canv, era, channel, draw_cms=args.signal_region_style)
 
-    for ext in ("png", "pdf"):
+    for ext in (("pdf",) if private_work else ("png", "pdf")):
         output = f"{out_base}.{ext}"
         plotter.canv.SaveAs(output)
         logging.info(f"Saved: {output}")
@@ -988,7 +1016,10 @@ def process_target(args, era, channel, method, mhc, fit_types):
 
         fit_label = "B-only" if fit_type == "b" else "S+B"
         signals = signal_hists_for(args, results, fit_type)
-        draw_stack(data, post_bkgs, signals, f"Post-fit {fit_label}",
+        # Private work: the stage wording of the paper postfit figure.
+        stage_label = (f"{fit_label} post-fit" if args.private_work
+                       else f"Post-fit {fit_label}")
+        draw_stack(data, post_bkgs, signals, stage_label,
                    f"{prefix}.postfit_{fit_type}.{tag}{style_tag}", args, era, channel, method, mhc,
                    edges, intervals)
 

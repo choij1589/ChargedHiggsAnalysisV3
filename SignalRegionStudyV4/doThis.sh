@@ -297,10 +297,11 @@ python3 python/collectPnetScorePlots.py   # LR_modified -> plots/scores/
 
 # 6a. ParticleNet LR_modified, SR and TTZ CR, at the three showcase points
 #     (MHc160_MA85, MHc130_MA90, MHc100_MA95) -> paper/{SR,TTZCR}/:
-python3 python/plotPaperLRModified.py --region all --masspoint all
-# The legend is drawn inside each panel, in two columns, with the signal
-# entry carrying the exact mass point. --standalone-legend instead publishes
-# it once as its own panel (legend.pdf / legend_nosignal.pdf).
+python3 python/plotPaperLRModified.py --region all --masspoint all --standalone-legend
+# Paper layout since the CWR (Greg): 2x2 grid with the legend published once as
+# its own panel (legend.pdf), and the mass point written in each panel's top
+# right. Without --standalone-legend the legend is drawn inside each panel, in
+# two columns, with the signal entry carrying the exact mass point.
 
 # 6b. Pre-fit / B-only / S+B mass templates, one panel per Run-period
 #     category ({Run2,Run3} x {SR1E2Mu,SR3Mu}) -> paper/templates/{mp}/:

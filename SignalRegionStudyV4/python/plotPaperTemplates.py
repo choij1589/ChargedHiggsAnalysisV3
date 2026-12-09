@@ -100,9 +100,15 @@ XSEC_QUOTE_STAGES = ("prefit", "s")
 REFERENCE_XSEC = 5.0  # fb, at 13 TeV
 TTBAR_XSEC_13TEV = 833.9e3  # fb
 TTBAR_XSEC_13P6TEV = 923.6e3  # fb
+# The 5 fb covers only the generated W decay modes (fully hadronic WW
+# removed), i.e. it is sigma_sig x B(WW, not fully hadronic). The panels quote
+# the paper's sigma_sig = 2 sigma(ttbar) B_sig, so divide by that branching
+# fraction, as collectLimits._convert does for the xsec limits.
+BR_WW_NONHADRONIC = 0.5456  # 1 - B(W -> qq')^2 = 1 - 0.6741^2
+SIGMA_SIG_REFERENCE = REFERENCE_XSEC / BR_WW_NONHADRONIC  # 9.16 fb
 REFERENCE_XSEC_BY_ERA = {
-    "Run2": REFERENCE_XSEC,
-    "Run3": REFERENCE_XSEC * TTBAR_XSEC_13P6TEV / TTBAR_XSEC_13TEV,
+    "Run2": SIGMA_SIG_REFERENCE,
+    "Run3": SIGMA_SIG_REFERENCE * TTBAR_XSEC_13P6TEV / TTBAR_XSEC_13TEV,
 }
 SIGNAL_COLOR = ROOT.kBlack
 
@@ -347,8 +353,8 @@ def build_config(era_scope, channel_scope, edges, data, bkgs, signal,
         # the value CMS quotes for a single period, so every paper figure
         # across the repository agrees.
         "run_label": f"{LumiInfo[era_scope]:g} fb^{{#minus1}}",
-        "xTitle": "m(#mu^{+}, #mu^{-}) [GeV]",
-        "yTitle": "Events",
+        "xTitle": "m(#mu^{+}#mu^{-}) [GeV]",
+        "yTitle": "Events / bin",  # merged sideband bins (Greg, CWR)
         "rTitle": RATIO_LABEL,
         "systSrc": SYST_LABEL,
         "xRange": [edges[0], edges[-1]],

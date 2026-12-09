@@ -127,7 +127,7 @@ def main():
     parser.add_argument("--blind", action="store_true", help="blind data")
     parser.add_argument("--no-legends", dest="legends", action="store_false",
                         help="drop the in-plot legends and publish them as a standalone panel instead")
-    parser.add_argument("--legend-text-size", default=0.040, type=float,
+    parser.add_argument("--legend-text-size", default=0.055, type=float,
                         help="text size of the standalone legend panel")
     parser.add_argument("--y-headroom", default=None, type=float,
                         help="linear-scale y-axis multiplier above the tallest bin "
@@ -141,6 +141,8 @@ def main():
     parser.add_argument("--adaptive-base-width", default=2.0, type=float,
                         help="starting bin width in GeV for adaptive binning")
     label_group = parser.add_mutually_exclusive_group()
+    parser.add_argument("--eras", nargs="+", default=None, choices=PRIVATE_WORK_ERAS,
+                        help="with --private-work: draw only these eras (default: all)")
     label_group.add_argument("--private-work", dest="private_work", action="store_true",
                         help="thesis version: 'Private work (CMS data)' label, SR masses split "
                              "+ kinematics, the Z+nonprompt CRs (mass, l_fake pT/eta), the Z+gamma CRs (mass, l_conv pT/eta, "
@@ -156,6 +158,10 @@ def main():
     parser.add_argument("--dry-run", action="store_true",
                         help="print selected plots and output paths without rendering")
     args = parser.parse_args()
+    if args.private_work:
+        # Thesis ruling: the rare-process group is named "Others".
+        import paper_plotting
+        paper_plotting.BKG_LABELS["others"] = "Others"
     if args.private_work and args.plot not in ("all", *PRIVATE_WORK_PLOTS):
         parser.error(f"--private-work only makes {', '.join(PRIVATE_WORK_PLOTS)}")
     if args.preliminary and args.plot not in ("all", *PRELIMINARY_PLOTS):
@@ -194,10 +200,16 @@ def main():
     )
 
     if args.private_work:
-        for era in PRIVATE_WORK_ERAS:
+        for era in (args.eras or PRIVATE_WORK_ERAS):
             options.era = era
             options.private_work = True
             render_selected(args, options)
+        if not args.legends:
+            # Thesis grids: the shared legend as its own panel, backgrounds and
+            # signals in two columns (signal regions) or backgrounds only
+            # (control regions, legend_nosignal.pdf).
+            print(f"Wrote {render_paper_legend(options, with_signals=True)}")
+            print(f"Wrote {render_paper_legend(options, with_signals=False)}")
         return
 
     if args.plot in ("all", LEGEND_KEY) and not args.preliminary:

@@ -99,6 +99,10 @@ class Config:
         self.args.num_workers = system_config.get('num_workers', 0)
         if not isinstance(self.args.num_workers, int) or self.args.num_workers < 0:
             raise ValueError(f"system_config.num_workers must be an integer >= 0, got {self.args.num_workers!r}")
+        # Collate mini-batches on the GPU (datasets resident on the device); needs num_workers == 0
+        self.args.gpu_loader = system_config.get('gpu_loader', False)
+        if not isinstance(self.args.gpu_loader, bool):
+            raise ValueError(f"system_config.gpu_loader must be true or false, got {self.args.gpu_loader!r}")
         # gc.collect() + gc.freeze() once before training, so that full garbage collections
         # (~4 s each in the profile) do not walk the long-lived datasets
         self.args.gc_freeze = system_config.get('gc_freeze', False)
@@ -220,7 +224,7 @@ class Config:
         if self.args.loss_type == 'disco':
             logging.info(f"DisCo lambda: {self.args.disco_lambda}")
         logging.info(f"Classes: {self.num_classes}, Device: {self.args.device}, "
-                     f"DataLoader workers: {self.args.num_workers}, gc.freeze: {self.args.gc_freeze}")
+                     f"DataLoader workers: {self.args.num_workers}, GPU loader: {self.args.gpu_loader}, gc.freeze: {self.args.gc_freeze}")
         logging.info(f"Batch size: {self.args.batch_size}, Max epochs: {self.args.max_epochs}")
         logging.info(f"Pilot mode: {self.args.pilot}, Balance: {self.args.balance}, "
                      f"Profile mode: {self.args.profile}")

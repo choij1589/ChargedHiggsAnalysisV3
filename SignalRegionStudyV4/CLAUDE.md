@@ -402,7 +402,7 @@ three sharing one set of wording/colour/legend constants defined in
 cannot drift apart). Output root `plots/Paper/`.
 
 ```bash
-python3 python/plotPaperLRModified.py --masspoint all   # SR only -> plots/Paper/LR_modified/SR/
+python3 python/plotPaperLRModified.py --masspoint all --standalone-legend   # SR only -> plots/Paper/LR_modified/SR/ + legend.pdf (2x2 paper layout, CWR)
 # Preliminary version of the three SR panels ("CMS" + "Preliminary", caption
 # lowered by one line) -> plots/Paper/LR_modified/SR/LR_modified_<mp>_preliminary.pdf
 python3 python/plotPaperLRModified.py --preliminary

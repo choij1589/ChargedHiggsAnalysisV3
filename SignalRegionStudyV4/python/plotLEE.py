@@ -91,7 +91,13 @@ def plot_scan(args, method, mhc, columns):
     xs_all = [ma for pts in columns.values() for ma, _ in pts]
     x_lo, x_hi = min(xs_all) - 2, max(xs_all) + 2
 
-    CMS.SetExtraText("Preliminary")
+    pw = getattr(args, "private_work_an", False)
+    if pw:
+        from plotPaperLRModified import PRIVATE_WORK_TEXT
+        CMS.SetExtraText("")
+        CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+    else:
+        CMS.SetExtraText("Preliminary")
     set_lumi_header(args.era)
     canv = CMS.cmsCanvas(f"lee_scan_{method}_{mhc}", x_lo, x_hi,
                          Z_RANGE[0], Z_RANGE[1], "m_{A} [GeV]",
@@ -107,7 +113,11 @@ def plot_scan(args, method, mhc, columns):
         lines.append(ln)
 
     graphs, leg = {}, CMS.cmsLeg(0.58, 0.70, 0.90, 0.90, textSize=0.030)
-    leg.SetHeader(f"m_{{H^{{#pm}}}} = {mhc} GeV, {method}")
+    if pw:
+        arm = "ParticleNet" if method == "ParticleNet" else "m(#mu#mu) only"
+        leg.SetHeader(f"m_{{H^{{+}}}} = {mhc} GeV, {arm}")
+    else:
+        leg.SetHeader(f"m_{{H^{{#pm}}}} = {mhc} GeV, {method}")
     for channel in ("SR3Mu", "SR1E2Mu", "Combined"):
         pts = sorted(columns.get(channel, []))
         if not pts:
@@ -123,6 +133,13 @@ def plot_scan(args, method, mhc, columns):
     leg.Draw("same")
 
     base = base_name("scan", args, method, mhc)
+    if pw:
+        outdir = os.path.join(srspaths.module_dir(), "plots", "PW", "lee")
+        os.makedirs(outdir, exist_ok=True)
+        base = os.path.join(outdir, os.path.basename(base))
+        canv.RedrawAxis()
+        canv.SaveAs(f"{base}.pdf")
+        return base
     canv.SaveAs(f"{base}.png")
     canv.SaveAs(f"{base}.pdf")
     return base
@@ -130,7 +147,13 @@ def plot_scan(args, method, mhc, columns):
 
 def plot_upcrossings(args, method, mhc, columns):
     """N_u(u) with the fitted N_0 exp(-u/2); u = Z^2 on the x axis."""
-    CMS.SetExtraText("Preliminary")
+    pw = getattr(args, "private_work_an", False)
+    if pw:
+        from plotPaperLRModified import PRIVATE_WORK_TEXT
+        CMS.SetExtraText("")
+        CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+    else:
+        CMS.SetExtraText("Preliminary")
     set_lumi_header(args.era)
     u_hi = max(estimateLEE.THRESHOLDS) ** 2 + 1.0
     canv = CMS.cmsCanvas(f"lee_nu_{method}_{mhc}", 0.0, u_hi,
@@ -140,7 +163,11 @@ def plot_upcrossings(args, method, mhc, columns):
     canv.SetLogy(True)
 
     keep, leg = [], CMS.cmsLeg(0.55, 0.68, 0.90, 0.90, textSize=0.030)
-    leg.SetHeader(f"m_{{H^{{#pm}}}} = {mhc} GeV, {method}")
+    if pw:
+        arm = "ParticleNet" if method == "ParticleNet" else "m(#mu#mu) only"
+        leg.SetHeader(f"m_{{H^{{+}}}} = {mhc} GeV, {arm}")
+    else:
+        leg.SetHeader(f"m_{{H^{{#pm}}}} = {mhc} GeV, {method}")
     for channel in ("SR3Mu", "SR1E2Mu", "Combined"):
         pts = sorted(columns.get(channel, []))
         if not pts:
@@ -176,15 +203,108 @@ def plot_upcrossings(args, method, mhc, columns):
     leg.Draw("same")
 
     base = base_name("upcrossings", args, method, mhc)
+    if pw:
+        outdir = os.path.join(srspaths.module_dir(), "plots", "PW", "lee")
+        os.makedirs(outdir, exist_ok=True)
+        base = os.path.join(outdir, os.path.basename(base))
+        canv.RedrawAxis()
+        canv.SaveAs(f"{base}.pdf")
+        return base
     canv.SaveAs(f"{base}.png")
     canv.SaveAs(f"{base}.pdf")
     return base
+
+
+# --private-work (thesis): one panel per mHc, the combined-channel observed
+# local significance against mA, on the arm split of the limit panels
+# (plotPaperLimit.py --private-work): dimuon-mass-only (Baseline) for
+# mHc < 100, and for mHc >= 100 the ParticleNet points inside the ParticleNet
+# window with Baseline outside, the window edges marked by dashed lines.
+PW_PNET_WINDOW = (82.5, 97.5)
+PW_Z_RANGE = (-4.0, 6.0)
+PW_OUTPUT_DIR = os.path.join("plots", "PW", "significance")
+
+
+def plot_private_work_scan(args, mhc, baseline_pts, pnet_pts):
+    """Signed local Z(mA) of the combined channel, "Private work (CMS data)"."""
+    from plotPaperLRModified import PRIVATE_WORK_TEXT
+
+    use_pnet = mhc >= 100 and bool(pnet_pts)
+    base = sorted(baseline_pts)
+    if use_pnet:
+        lo, hi = PW_PNET_WINDOW
+        segments = [[p for p in base if p[0] <= lo],
+                    sorted(pnet_pts),
+                    [p for p in base if p[0] >= hi]]
+    else:
+        segments = [base]
+    segments = [seg for seg in segments if seg]
+    xs_all = [ma for seg in segments for ma, _ in seg]
+    x_lo, x_hi = min(xs_all), max(xs_all)
+
+    CMS.SetExtraText("")
+    CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+    set_lumi_header(args.era)
+    canv = CMS.cmsCanvas(f"pw_sig_{mhc}", x_lo, x_hi,
+                         PW_Z_RANGE[0], PW_Z_RANGE[1], "m_{A} [GeV]",
+                         "Observed local significance", square=False,
+                         iPos=11, extraSpace=0.01)
+
+    keep = []
+    for level in (-3, -2, -1, 0, 1, 2, 3):
+        ln = ROOT.TLine(x_lo, level, x_hi, level)
+        ln.SetLineColor(ROOT.kGray + 1)
+        ln.SetLineStyle(1 if level == 0 else ROOT.kDashed)
+        ln.SetLineWidth(1)
+        ln.Draw("same")
+        keep.append(ln)
+    if use_pnet:
+        for edge in PW_PNET_WINDOW:
+            ln = ROOT.TLine(edge, PW_Z_RANGE[0], edge, 4.0)
+            ln.SetLineColor(ROOT.kBlack)
+            ln.SetLineStyle(ROOT.kDashed)
+            ln.SetLineWidth(2)
+            ln.Draw("same")
+            keep.append(ln)
+
+    for seg in segments:
+        g = ROOT.TGraph(len(seg), array("d", [p[0] for p in seg]),
+                        array("d", [p[1] for p in seg]))
+        g.SetLineColor(ROOT.kBlack)
+        g.SetLineWidth(2)
+        CMS.cmsObjectDraw(g, "L same")
+        keep.append(g)
+
+    info = ROOT.TLatex()
+    info.SetNDC(True)
+    info.SetTextFont(42)
+    info.SetTextSize(0.045)
+    info.SetTextAlign(33)
+    x_text = 1.0 - canv.GetRightMargin() - 0.03
+    y_top = 1.0 - canv.GetTopMargin() - 0.04
+    info.DrawLatex(x_text, y_top, CHANNEL_LABEL["Combined"])
+    info.DrawLatex(x_text, y_top - 0.06, f"m_{{H^{{+}}}} = {mhc} GeV")
+    keep.append(info)
+    canv.RedrawAxis()
+
+    os.makedirs(os.path.join(srspaths.module_dir(), PW_OUTPUT_DIR), exist_ok=True)
+    out = os.path.join(srspaths.module_dir(), PW_OUTPUT_DIR,
+                       f"significance.{args.era}.MHc{mhc}.pdf")
+    canv.SaveAs(out)
+    return out
 
 
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--private-work", action="store_true", dest="private_work",
+                        help="thesis panels only: combined-channel local Z(mA) "
+                             "per mHc, 'Private work (CMS data)', -> "
+                             f"{PW_OUTPUT_DIR}/ (needs --statistic significance)")
+    parser.add_argument("--private-work-an", action="store_true", dest="private_work_an",
+                        help="thesis: the AN scan panels (both channels and their "
+                             "combination) labelled 'Private work (CMS data)' -> plots/PW/lee/")
     parser.add_argument("--mhc", type=int, action="append", default=None)
     parser.add_argument("--all", action="store_true", help="every study")
     parser.add_argument("--method", nargs="+", default=estimateLEE.METHODS,
@@ -204,6 +324,19 @@ def main():
         print(f"Band-pull calibration: Z = {calib['slope']:.3f} x pull "
               f"(rms {calib['rms']:.3f}, n = {calib['n_points']})")
 
+    if args.private_work:
+        if args.statistic != "significance":
+            raise ValueError("--private-work draws the significance scan only")
+        base_cols = curves.get("Baseline", {}).get("Combined", {})
+        pnet_cols = curves.get("ParticleNet", {}).get("Combined", {})
+        for mhc in sorted(base_cols):
+            if args.mhc and mhc not in args.mhc:
+                continue
+            out = plot_private_work_scan(args, mhc, base_cols[mhc],
+                                         pnet_cols.get(mhc, []))
+            print(f"MHc{mhc} -> {out}")
+        return
+
     n_panels = 0
     for method in args.method:
         by_mhc = {}
@@ -219,6 +352,11 @@ def main():
             continue
         for mhc in sorted(by_mhc):
             base = plot_scan(args, method, mhc, by_mhc[mhc])
+            if args.private_work_an:
+                up = plot_upcrossings(args, method, mhc, by_mhc[mhc])
+                n_panels += 2
+                print(f"{method} MHc{mhc} -> {base}.pdf, {up}.pdf")
+                continue
             plot_upcrossings(args, method, mhc, by_mhc[mhc])
             n_panels += 2
             print(f"{method} MHc{mhc}: {sum(len(v) for v in by_mhc[mhc].values())}"

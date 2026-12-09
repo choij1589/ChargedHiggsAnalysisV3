@@ -43,9 +43,9 @@ BACKGROUND_CLASSES = [1, 2, 3]
 SIGNAL_PATTERN = re.compile(r"^MHc(?P<hc>\d+)_MA(?P<a>\d+)$")
 
 CURVE_LINE_WIDTH = 3
-# The no-discrimination diagonal is a reference, not a result, so it stays the
-# faintest thing on the canvas.
-DIAGONAL_COLOR = ROOT.kGray
+# The no-discrimination diagonal is a reference, not a result, so it stays
+# gray, but dark enough to be seen at the printed size (CWR, Greg).
+DIAGONAL_COLOR = ROOT.kGray + 2
 
 # Every figure carries its own key, so a mass point can be read on its own: the
 # class colors with their test AUCs, then the line styles and the diagonal. The
@@ -69,13 +69,40 @@ LEGEND_PANEL_STYLE_MARGIN = 0.20
 # binding constraint on PLOT_LEGEND_WIDTH.
 PLOT_LEGEND_LEFT = 0.19
 PLOT_LEGEND_TOP = 0.715
-PLOT_LEGEND_WIDTH = 0.44
-PLOT_LEGEND_TEXT_SIZE = 0.034
+PLOT_LEGEND_WIDTH = 0.56
+PLOT_LEGEND_TEXT_SIZE = 0.042  # enlarged for the CWR (Greg, Moritz)
 PLOT_LEGEND_ROW_SPACING = 1.45  # row pitch in units of the text size
 PLOT_LEGEND_MARGIN = 0.16
 
 MASS_LABEL_POS = (0.20, 0.762)
 MASS_LABEL_TEXT_SIZE = 0.040
+
+# Paper layout (CWR): the key lives only in the shared legend panel, and each
+# plot carries a header block drawn here rather than by cmsstyle: "CMS" with
+# "Simulation" on the same line, the mass point, and the test AUC per class in
+# the class color. Positions are in units of the frame width, measured from the
+# frame's top-left corner, so the CMS mark sits exactly where it does in the
+# dimuon mass figures (TriLepton paper plots: left 0.064, top 0.057, cap height
+# 0.045). All lines share one left edge and are placed on their baselines, so
+# the overline of ttbar does not shift its row.
+HEADER_LEFT = 0.064          # left edge of the block
+HEADER_CMS_BASELINE = 0.099  # baseline of "CMS Simulation"
+HEADER_CMS_SIZE = 0.0533     # TLatex size of "CMS" (cap height ~0.045 frame widths)
+HEADER_EXTRA_SCALE = 0.76    # "Simulation" relative to "CMS", as cmsstyle
+# "Simulation" starts where cmsstyle puts the extra text on the CMS line
+# (CMS_lumi, out-of-frame branch): 0.043 * extraTextFont(52) * the CMS text
+# size after the start of "CMS", times H/W for a canvas wider than tall.
+HEADER_EXTRA_DX = 0.043 * 52
+HEADER_MASS_BASELINE = 0.200
+HEADER_MASS_SIZE = 0.055
+HEADER_AUC_BASELINE = 0.290  # first AUC row
+HEADER_AUC_PITCH = 0.075     # baseline-to-baseline
+HEADER_AUC_SIZE = 0.050
+# Glyph side bearings differ between "C", "(" and "N", so each line gets a
+# small correction that puts the visible left edges on HEADER_LEFT.
+HEADER_X_CORR = {"cms": -0.0022, "mass": -0.0038}
+# Per background class (Nonprompt "N", Diboson "D", ttX "t").
+HEADER_AUC_X_CORR = {1: -0.0038, 2: -0.0046, 3: -0.0004}
 
 
 def parse_args() -> argparse.Namespace:
@@ -98,6 +125,9 @@ def parse_args() -> argparse.Namespace:
                              help="Label plots 'Private work (CMS simulation)' instead of "
                                   "'CMS Simulation' and save as plots/PW/ROC/<signal>.pdf (the legend "
                                   "panel has no CMS label and is not rewritten)")
+    parser.add_argument("--in-plot-legend", action="store_true", dest="in_plot_legend",
+                        help="draw the full key in each plot (the V8 layout) instead of the AUC "
+                             "text, with the shared legend panel for the key")
     label_group.add_argument("--preliminary", action="store_true",
                              help="Label plots 'CMS Simulation Preliminary' and save as "
                                   "<signal>_preliminary.pdf (legend panel not rewritten)")
@@ -379,10 +409,11 @@ def draw_plot_legend(signal: str, auc_summary: Dict[str, float],
     class_entries, style_entries, proxies = build_legend_proxies(
         f"paper_roc_{signal}", auc_summary
     )
-    # The diagonal runs through the lower rows of the block, so its own entry,
-    # the longest line of text, goes on top, where the diagonal is well to the
-    # right of the text, and the short Test / Train rows close the block.
-    entries = style_entries[2:] + class_entries + style_entries[:2]
+    # The diagonal runs through the lower rows of the block, so the longest
+    # rows, the classes with their AUCs, go on top, where the diagonal is well
+    # to the right of the text, followed by the diagonal and the short
+    # Test / Train rows.
+    entries = class_entries + style_entries[2:] + style_entries[:2]
 
     row = PLOT_LEGEND_TEXT_SIZE * PLOT_LEGEND_ROW_SPACING
     legend = draw_legend(
@@ -402,9 +433,53 @@ def draw_plot_legend(signal: str, auc_summary: Dict[str, float],
     keepalive.append(legend)
 
 
+def draw_paper_header(canvas, signal: str, auc_summary: Dict[str, float],
+                      keepalive: List[object]) -> None:
+    """CMS mark, mass point, and test AUCs as one left-aligned block."""
+    canvas.cd()
+    lm, rm, tm = canvas.GetLeftMargin(), canvas.GetRightMargin(), canvas.GetTopMargin()
+    frame_w = 1.0 - lm - rm
+    aspect = canvas.GetWw() / canvas.GetWh()
+
+    def ndc_x(u: float) -> float:
+        return lm + u * frame_w
+
+    def ndc_y(u: float) -> float:
+        return 1.0 - tm - u * frame_w * aspect
+
+    def text(x, y, string, font, size, color=ROOT.kBlack):
+        latex = ROOT.TLatex()
+        latex.SetNDC()
+        latex.SetTextFont(font)
+        latex.SetTextSize(size)
+        latex.SetTextAlign(11)
+        latex.SetTextColor(color)
+        drawn = latex.DrawLatex(x, y, string)
+        keepalive.append(latex)
+        return drawn
+
+    text(ndc_x(HEADER_LEFT + HEADER_X_CORR["cms"]), ndc_y(HEADER_CMS_BASELINE),
+               "CMS", 61, HEADER_CMS_SIZE)
+    scale = 1.0 / aspect if aspect > 1.0 else 1.0
+    text(ndc_x(HEADER_LEFT + HEADER_X_CORR["cms"]) + HEADER_EXTRA_DX * HEADER_CMS_SIZE * scale,
+         ndc_y(HEADER_CMS_BASELINE), "Simulation", 52, HEADER_EXTRA_SCALE * HEADER_CMS_SIZE)
+    text(ndc_x(HEADER_LEFT + HEADER_X_CORR["mass"]), ndc_y(HEADER_MASS_BASELINE),
+         mass_point_label(signal), 42, HEADER_MASS_SIZE)
+    for idx, bg_class in enumerate(BACKGROUND_CLASSES):
+        text(ndc_x(HEADER_LEFT + HEADER_AUC_X_CORR[bg_class]),
+             ndc_y(HEADER_AUC_BASELINE + idx * HEADER_AUC_PITCH),
+             f"{CLASS_LATEX_NAMES[bg_class]}: AUC = "
+             f"{auc_summary[CLASS_DISPLAY_NAMES[bg_class]]:.2f}",
+             42, HEADER_AUC_SIZE, PALETTE[bg_class])
+
+
 def plot_signal(signal: str, predictions: Dict[str, np.ndarray], output_path: Path,
-                mode: str = "paper") -> Dict[str, Dict[str, float]]:
+                mode: str = "paper", auc_text: bool = False) -> Dict[str, Dict[str, float]]:
     configure_cms_style(mode)
+    if auc_text and HAS_CMS_STYLE:
+        # The header block draws the CMS mark itself (draw_paper_header).
+        CMS.SetCmsText("")
+        CMS.SetExtraText("")
 
     calculator = ROCCurveCalculator()
     canvas = make_canvas()
@@ -457,7 +532,11 @@ def plot_signal(signal: str, predictions: Dict[str, np.ndarray], output_path: Pa
 
         summary[bg_name] = {"train": float(auc_train), "test": float(auc_test)}
 
-    draw_plot_legend(signal, {name: aucs["test"] for name, aucs in summary.items()}, keepalive)
+    test_aucs = {name: aucs["test"] for name, aucs in summary.items()}
+    if auc_text:
+        draw_paper_header(canvas, signal, test_aucs, keepalive)
+    else:
+        draw_plot_legend(signal, test_aucs, keepalive)
     canvas.RedrawAxis()
     canvas.Update()
     canvas._keepalive = keepalive
@@ -506,7 +585,8 @@ def run(args: argparse.Namespace) -> None:
         )
         predictions = load_predictions(pred_path)
         output_path = output_dir / f"{signal}{LABEL_SUFFIXES[mode]}.pdf"
-        auc_summary = plot_signal(signal, predictions, output_path, mode)
+        auc_text = mode == "paper" and not args.in_plot_legend
+        auc_summary = plot_signal(signal, predictions, output_path, mode, auc_text)
         print(format_summary(signal, iteration, model_idx, output_path, auc_summary))
 
 

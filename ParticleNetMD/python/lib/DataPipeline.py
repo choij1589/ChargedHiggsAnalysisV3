@@ -16,6 +16,7 @@ from torch_geometric.loader import DataLoader
 
 from DynamicDatasetLoader import DynamicDatasetLoader
 from Preprocess import GraphDataset
+from GpuBatchLoader import GpuBatchLoader
 
 
 class DataPipeline:
@@ -179,26 +180,37 @@ class DataPipeline:
         valid_dataset = GraphDataset(self.valid_data)
         test_dataset = GraphDataset(self.test_data)
 
-        # Create data loaders; num_workers > 0 collates batches in worker processes
-        # (system_config.num_workers, default 0 = in the main process). The workers
-        # persist across epochs; persistent_workers must be False without workers.
         num_workers = getattr(self.config.args, 'num_workers', 0)
-        persistent = num_workers > 0
-        self.train_loader = DataLoader(
-            train_dataset, batch_size=batch_size, pin_memory=True, shuffle=True,
-            num_workers=num_workers, persistent_workers=persistent
-        )
-        self.valid_loader = DataLoader(
-            valid_dataset, batch_size=batch_size, pin_memory=True, shuffle=False,
-            num_workers=num_workers, persistent_workers=persistent
-        )
-        self.test_loader = DataLoader(
-            test_dataset, batch_size=batch_size, pin_memory=True, shuffle=False,
-            num_workers=num_workers, persistent_workers=persistent
-        )
-
-        logging.info(f"Created data loaders with batch size {batch_size}, "
-                     f"{num_workers} worker(s) (persistent: {persistent}), pin_memory=True")
+        if getattr(self.config.args, 'gpu_loader', False):
+            # Collate on the device: the datasets live on the GPU and batches are assembled
+            # there (no host collate, no pinned copy, no host-to-device transfer)
+            if num_workers > 0:
+                raise ValueError("system_config.gpu_loader collates on the device; "
+                                 f"num_workers must be 0, got {num_workers}")
+            device = self.config.args.device
+            self.train_loader = GpuBatchLoader(train_dataset, batch_size, True, device)
+            self.valid_loader = GpuBatchLoader(valid_dataset, batch_size, False, device)
+            self.test_loader = GpuBatchLoader(test_dataset, batch_size, False, device)
+            logging.info(f"Created GPU-resident data loaders on {device} with batch size {batch_size}")
+        else:
+            # num_workers > 0 collates batches in worker processes
+            # (system_config.num_workers, default 0 = in the main process). The workers
+            # persist across epochs; persistent_workers must be False without workers.
+            persistent = num_workers > 0
+            self.train_loader = DataLoader(
+                train_dataset, batch_size=batch_size, pin_memory=True, shuffle=True,
+                num_workers=num_workers, persistent_workers=persistent
+            )
+            self.valid_loader = DataLoader(
+                valid_dataset, batch_size=batch_size, pin_memory=True, shuffle=False,
+                num_workers=num_workers, persistent_workers=persistent
+            )
+            self.test_loader = DataLoader(
+                test_dataset, batch_size=batch_size, pin_memory=True, shuffle=False,
+                num_workers=num_workers, persistent_workers=persistent
+            )
+            logging.info(f"Created data loaders with batch size {batch_size}, "
+                         f"{num_workers} worker(s) (persistent: {persistent}), pin_memory=True")
         logging.info(f"DataLoader sizes - Train: {len(train_dataset)}, "
                     f"Valid: {len(valid_dataset)}, Test: {len(test_dataset)}")
 

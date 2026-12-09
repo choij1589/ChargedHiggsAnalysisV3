@@ -187,6 +187,10 @@ parser.add_argument("--histkey", required=True, type=str, help="histkey, e.g. Ce
 parser.add_argument("--syst", default="Central", type=str, help="SB variation: Central, TT, bjet, cjet, ljet")
 parser.add_argument("--rebin", default=5, type=int, help="rebin factor")
 parser.add_argument("--debug", default=False, action="store_true", help="debug mode")
+parser.add_argument("--private-work", dest="private_work", default=False, action="store_true",
+                    help="thesis label 'Private work (CMS simulation)' and thesis wording; "
+                         "writes plots/PW/closure/{era}/{channel}/closure_{var}.pdf only "
+                         "(no yield JSON, no chi2 profile)")
 args = parser.parse_args()
 
 # Validate syst argument
@@ -202,17 +206,56 @@ with open("configs/histkeys.json") as f:
     config = json.load(f)[args.histkey]
 
 # Handle merged eras
-era_list = get_era_list(args.era)
+# "All" sums Run 2 and Run 3 (thesis figure); each era keeps its own syst.
+if args.era == "All":
+    era_list = get_era_list("Run2") + get_era_list("Run3")
+else:
+    era_list = get_era_list(args.era)
 logging.info(f"Processing {args.era} with eras: {era_list}")
 logging.info(f"Using SB variation: {args.syst}")
 
 config["era"] = args.era
-config["CoM"] = get_CoM_energy(args.era)
+if args.era == "All":
+    # CMS style for multi-energy combinations, as in TriLepton/paper_plotting.py:
+    # "138 fb^-1 (13 TeV) + 62 fb^-1 (13.6 TeV)". cmsstyle appends the Run 3 CoM.
+    from plotter import LumiInfo, EnergyInfo
+    config["CoM"] = f"{EnergyInfo['Run3']:g} TeV"
+    config["run_label"] = (f"{LumiInfo['Run2']:g} fb^{{#minus1}} ({EnergyInfo['Run2']:g} TeV) + "
+                           f"{LumiInfo['Run3']:g} fb^{{#minus1}}")
+else:
+    config["CoM"] = get_CoM_energy(args.era)
 config["rTitle"] = "Obs / Exp"
 config["rRange"] = [0.0, 2.0]
 config["systSrc"] = "error, stat"
 if args.histkey == "nonprompt/eta" and args.channel == "Run3Mu":
     config["rebin"] = 4
+
+# --private-work (thesis): simulation-only figure, so "Private work (CMS
+# simulation)" replaces the CMS mark in the extra-text style, as in
+# DiLepton/python/plot.py. Only labels change.
+PRIVATE_WORK_TEXT = "Private work (CMS simulation)"
+PW_X_TITLES = {
+    ("Run1E2Mu", "nonprompt/pt"): "p_{T}(e) [GeV]",
+    ("Run1E2Mu", "nonprompt/eta"): "#eta(e)",
+    ("Run3Mu", "nonprompt/pt"): "Nonprompt-candidate p_{T}(#mu) [GeV]",
+    ("Run3Mu", "nonprompt/eta"): "Nonprompt-candidate #eta(#mu)",
+}
+PW_OBS_LABEL = "t#bar{t} simulation"
+PW_EXP_LABEL = "Prediction"
+if args.private_work:
+    import cmsstyle as CMS
+    # Label drawn after the canvas, further into the frame than cmsstyle puts
+    # it (clear of the ticks), and the x title lowered, as in the DiLepton plots.
+    CMS.SetCmsText("")
+    config["extraText"] = ""
+    config["xTitleOffset"] = 1.05
+    if args.era in ("Run2", "Run3"):
+        from plotter import LumiInfo
+        config["run_label"] = f"Run {args.era[-1]}, {LumiInfo[args.era]:g} fb^{{#minus1}}"
+    config["rTitle"] = "Sim. / pred."
+    config["systSrc"] = "Stat. unc."
+    config["xTitle"] = PW_X_TITLES.get((args.channel, args.histkey),
+                                       config["xTitle"].replace("M(", "m("))
 
 # Get histograms from all eras and sum them
 obs_hists = []
@@ -269,8 +312,10 @@ for h in exp_hists[1:]:
 logging.info(f"Successfully merged histograms from {len(obs_hists)} eras")
 
 # Prepare histograms for plotting
-h_obs.SetTitle("Observed")
+h_obs.SetTitle(PW_OBS_LABEL if args.private_work else "Observed")
 exp_title = "Expected" if args.syst == "Central" else f"Expected ({args.syst})"
+if args.private_work:
+    exp_title = PW_EXP_LABEL if args.syst == "Central" else f"{PW_EXP_LABEL} ({args.syst})"
 h_exp.SetTitle(exp_title)
 
 obs = h_obs.Integral(0, h_obs.GetNbinsX()+1)
@@ -284,7 +329,7 @@ difference = (obs - exp) / exp if exp != 0 else float('inf')
 # chi2/ndf = 1.
 # For Run2/Run3 combined: use per-era systematics from FakeNorm.json applied
 # era-by-era, then sum chi2 and ndf across eras.
-COMBINED_ERAS = ("Run2", "Run3")
+COMBINED_ERAS = ("Run2", "Run3", "All")
 
 if args.era in COMBINED_ERAS:
     fake_norm_path = f"{WORKDIR}/Common/Data/FakeNorm.json"
@@ -364,20 +409,27 @@ results = {
 # Save results to JSON file
 variable_name = args.histkey.replace('/', '_').lower()
 json_output_path = f"{WORKDIR}/MeasFakeRateV4/plots/{args.era}/{args.channel}/{args.syst}/closure_{variable_name}_yield.json"
-os.makedirs(os.path.dirname(json_output_path), exist_ok=True)
-with open(json_output_path, 'w') as json_file:
-    json.dump(results, json_file, indent=2)
+if not args.private_work:
+    os.makedirs(os.path.dirname(json_output_path), exist_ok=True)
+    with open(json_output_path, 'w') as json_file:
+        json.dump(results, json_file, indent=2)
 
 # Create background dictionary for ComparisonCanvas
-BKGs = {"Expected": h_exp}
+BKGs = {h_exp.GetTitle() if args.private_work else "Expected": h_exp}
 
 # Create output directory and filename
 output_path = f"{WORKDIR}/MeasFakeRateV4/plots/{args.era}/{args.channel}/{args.syst}/closure_{variable_name}.png"
+if args.private_work:
+    output_path = f"{WORKDIR}/MeasFakeRateV4/plots/PW/closure/{args.era}/{args.channel}/{args.syst}/closure_{variable_name}.pdf"
 os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
 # Create and draw the comparison plot
 plotter = ComparisonCanvas(h_obs, BKGs, config)
 plotter.drawPadUp()
+if args.private_work:
+    import cmsstyle as CMS
+    plotter.canv.cd(1)
+    CMS.drawText(PRIVATE_WORK_TEXT, posX=0.21, posY=0.87, font=52, align=13, size=0.055)
 
 # Add chi-squared test result to the plot.
 plotter.canv.cd(1)
@@ -388,6 +440,10 @@ else:
     rate_text = f"Rate: #chi^{{2}}/ndf = {rec_chi2_per_ndf:.2f} (p = {rec_p_value:.2f}), syst = {recommended_systematic_pct}%"
 shape_chi2ndf_str = f"{chi2_shape/ndf_shape:.2f}" if ndf_shape > 0 else "N/A"
 shape_text = f"Shape: #chi^{{2}}/ndf = {shape_chi2ndf_str} (p = {p_value_shape:.2f})"
+if args.private_work:
+    # Thesis wording: degrees of freedom, and no internal syst-scan annotation.
+    rate_text = f"Rate: #chi^{{2}}/dof = {rec_chi2_per_ndf:.2f} (p = {rec_p_value:.2f})"
+    shape_text = shape_text.replace("/ndf", "/dof")
 CMS.drawText(rate_text,  posX=0.20, posY=0.62, font=42, align=0, size=0.04)
 CMS.drawText(shape_text, posX=0.20, posY=0.57, font=42, align=0, size=0.04)
 
@@ -403,7 +459,7 @@ if args.era in COMBINED_ERAS:
     logging.info(f"Rate chi2/ndf (per-era syst): {rec_chi2_per_ndf:.3f}, p-value = {rec_p_value:.3f}")
     for era, breakdown in era_chi2_breakdown.items():
         logging.info(f"  {era}: syst={breakdown['syst_pct']}%  chi2/ndf={breakdown['chi2_per_ndf']:.3f}")
-else:
+elif not args.private_work:
     logging.info(f"Recommended systematic: {recommended_systematic_pct}%")
     logging.info(f"Chi2/ndf profile:")
     for entry in chi2_profile:

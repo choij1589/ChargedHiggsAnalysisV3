@@ -341,7 +341,14 @@ def main():
     parser.add_argument("--channel", help="single channel for a smoke run")
     parser.add_argument("--key", help="single era or run period for a "
                                       "smoke run")
+    parser.add_argument("--private-work", dest="private_work",
+                        action="store_true",
+                        help="thesis label 'Private work (CMS simulation)' "
+                             "and notation, no diagnostic text lines, PDF "
+                             "into plots/PW/signal_model/residual/")
     args = parser.parse_args()
+    if args.private_work:
+        interp_plot_utils.enable_private_work()
 
     methods = set(args.method or [])
     if args.all:
@@ -367,7 +374,10 @@ def main():
         with open(path) as f:
             payload = json.load(f)
         block = payload if args.full_grid else payload["production_restricted"]
-        outdir = srspaths.interpolation_global_plots_dir("residual")
+        outdir = (os.path.join(srspaths.module_dir(), "plots", "PW",
+                               "signal_model", "residual")
+                  if args.private_work
+                  else srspaths.interpolation_global_plots_dir("residual"))
         total.update(plot_baseline(block, outdir, not args.full_grid,
                                    keep_cell))
         print(f"Baseline    -> {outdir}")
@@ -377,7 +387,10 @@ def main():
             raise FileNotFoundError(
                 f"{srspaths.pnet_uncertainties_path()} not found -- run "
                 "exportPnetUncertainties.py first")
-        outdir = srspaths.pnet_closure_plots_dir("residual")
+        outdir = (os.path.join(srspaths.module_dir(), "plots", "PW",
+                               "signal_model", "residual_pnet")
+                  if args.private_work
+                  else srspaths.pnet_closure_plots_dir("residual"))
         total.update(plot_pnet(outdir, keep_cell))
         print(f"ParticleNet -> {outdir}")
 

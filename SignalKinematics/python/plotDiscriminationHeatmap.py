@@ -100,7 +100,22 @@ def create_data_matrix(data, variable):
     return data_matrix, ma_values_sorted
 
 
-def plot_heatmap(data, variable, output_path):
+# --private-work (thesis): simulation-only figure, labelled "Private work (CMS
+# simulation)" like the ROOT/cmsstyle thesis plots, thesis notation on the
+# axes, no title; the pairing criterion and the era go in the right-hand
+# header instead. Cell values are unchanged.
+PRIVATE_WORK_TEXT = "Private work (CMS simulation)"
+# The analyzer (SKNanoAnalyzer SignalKinematics.cc, PairStudy/correctness)
+# counts a pair as correct when the SMALLER value of the variable picks the
+# signal pair, for all three variables; the labels say so.
+PW_CRITERIA = {
+    "mass": "smaller $m(\\mu\\mu)$",
+    "gamma": r"smaller $p_{\mathrm{T}}(\mu\mu)/m(\mu\mu)$",
+    "mT": r"smaller $m_{\mathrm{T}}$(unpaired $\mu$, $p_{\mathrm{T}}^{\mathrm{miss}}$)",
+}
+
+
+def plot_heatmap(data, variable, output_path, private_work=False, era=None):
     """
     Generate heatmap for a single discrimination variable.
 
@@ -108,6 +123,8 @@ def plot_heatmap(data, variable, output_path):
         data: Dictionary with discrimination summary data
         variable: Variable name to plot
         output_path: Output file path
+        private_work: thesis labels (see PRIVATE_WORK_TEXT), no title
+        era: era written in the private-work header
     """
     # Create data matrix with fixed MA values
     data_matrix, ma_values_sorted = create_data_matrix(data, variable)
@@ -127,12 +144,13 @@ def plot_heatmap(data, variable, output_path):
     # Set x-axis (MHc values)
     ax.set_xticks(np.arange(len(MHC_VALUES)))
     ax.set_xticklabels([str(mhc) for mhc in MHC_VALUES])
-    ax.set_xlabel(r'$M_{H^{\pm}}$ [GeV]', fontsize=12)
+    ax.set_xlabel(r'$m_{H^{+}}$ [GeV]' if private_work else r'$M_{H^{\pm}}$ [GeV]',
+                  fontsize=12)
 
     # Set y-axis (fixed MA values)
     ax.set_yticks(np.arange(len(ma_values_sorted)))
     ax.set_yticklabels([str(ma) for ma in ma_values_sorted])
-    ax.set_ylabel(r'$M_A$ [GeV]', fontsize=12)
+    ax.set_ylabel(r'$m_{A}$ [GeV]' if private_work else r'$M_A$ [GeV]', fontsize=12)
 
     # Add text annotations
     for i in range(data_matrix.shape[0]):
@@ -147,12 +165,22 @@ def plot_heatmap(data, variable, output_path):
 
     # Add colorbar
     cbar = plt.colorbar(im, ax=ax, pad=0.02)
-    cbar.set_label('Correctness (%)', rotation=270, labelpad=25, fontsize=12)
+    if private_work:
+        cbar.set_label('Correct pair assignment (%)', rotation=270, labelpad=25,
+                       fontsize=12)
+        ax.text(0.0, 1.01, PRIVATE_WORK_TEXT, transform=ax.transAxes,
+                ha='left', va='bottom', fontsize=13, style='italic')
+        header = r'$\mu\mu\mu$, ' + (f'{era}, ' if era else '') + \
+            PW_CRITERIA.get(variable, variable)
+        ax.text(1.0, 1.01, header, transform=ax.transAxes,
+                ha='right', va='bottom', fontsize=13)
+    else:
+        cbar.set_label('Correctness (%)', rotation=270, labelpad=25, fontsize=12)
 
-    # Add title
-    clean_name = format_variable_name(variable)
-    ax.set_title(f'{clean_name}\nSignal Pair Selection Correctness',
-                fontsize=14, pad=20, weight='bold')
+        # Add title
+        clean_name = format_variable_name(variable)
+        ax.set_title(f'{clean_name}\nSignal Pair Selection Correctness',
+                    fontsize=14, pad=20, weight='bold')
 
     # Add grid for clarity
     ax.set_xticks(np.arange(len(MHC_VALUES)) - 0.5, minor=True)
@@ -167,7 +195,7 @@ def plot_heatmap(data, variable, output_path):
     print(f"  Saved: {output_path}")
 
 
-def generate_all_heatmaps(input_file, era, channel):
+def generate_all_heatmaps(input_file, era, channel, private_work=False):
     """
     Generate heatmaps for all discrimination variables.
 
@@ -185,17 +213,21 @@ def generate_all_heatmaps(input_file, era, channel):
 
     # Create output directory
     output_dir = f"{WORKDIR}/SignalKinematics/plots/DiscriminationHeatmaps/{era}/{channel}"
+    if private_work:
+        output_dir = f"{WORKDIR}/SignalKinematics/plots/PW/DiscriminationHeatmaps/{era}/{channel}"
     os.makedirs(output_dir, exist_ok=True)
     print(f"Output directory: {output_dir}\n")
 
     # Generate heatmap for each variable
     print(f"Generating {len(DISCRIMINATION_VARIABLES)} heatmaps...")
     for i, variable in enumerate(DISCRIMINATION_VARIABLES, 1):
-        output_path = os.path.join(output_dir, f"{variable}.png")
+        ext = "pdf" if private_work else "png"
+        output_path = os.path.join(output_dir, f"{variable}.{ext}")
         print(f"[{i}/{len(DISCRIMINATION_VARIABLES)}] {variable}")
 
         try:
-            plot_heatmap(data, variable, output_path)
+            plot_heatmap(data, variable, output_path,
+                         private_work=private_work, era=era)
         except Exception as e:
             print(f"  ERROR: Failed to generate heatmap: {e}")
             continue
@@ -213,6 +245,9 @@ def main():
                        help="Data era")
     parser.add_argument("--channel", default="SR3Mu", type=str,
                        help="Analysis channel")
+    parser.add_argument("--private-work", dest="private_work", action="store_true",
+                       help="thesis label 'Private work (CMS simulation)', thesis "
+                            "notation, no title; PDF under plots/PW/DiscriminationHeatmaps/")
 
     args = parser.parse_args()
 
@@ -229,7 +264,7 @@ def main():
         return 1
 
     # Generate heatmaps
-    generate_all_heatmaps(args.input, args.era, args.channel)
+    generate_all_heatmaps(args.input, args.era, args.channel, args.private_work)
 
     print("=" * 60)
     print("Done!")

@@ -97,8 +97,8 @@ _label_group.add_argument("--private-work", dest="private_work", action="store_t
 args = parser.parse_args()
 if args.preliminary and not args.combine_mhc:
     parser.error("--preliminary is made for the --combine-mhc grid only (the paper figure)")
-if args.private_work and args.combine_mhc:
-    parser.error("--private-work is made for the per-mHc panels; the grid is the paper figure")
+# --private-work with --combine-mhc: thesis version of the grid (e.g. per channel),
+# 'Private work (CMS data)' in place of the CMS mark, written under plots/PW/.
 _output_suffix = PRELIMINARY_SUFFIX if args.preliminary else ""
 
 if not args.combine_mhc and args.method is None:
@@ -674,7 +674,7 @@ def _draw_particlenet_panel(pad, mhc, limits_baseline_all, limits_pnet_all, y_mi
 def draw_combined_mhc_grid():
     """Build and save the combined grid figure; see the module banner above."""
     # Linear axis from zero, in COMBINE_Y_SCALE units (see COMBINE_Y_TITLE).
-    y_max = COMBINE_YMAX[args.mode]
+    y_max = args.ymax if args.ymax is not None else COMBINE_YMAX[args.mode]
     y_min = 0.0
 
     limits_baseline_all = _load_baseline_limits()
@@ -786,8 +786,8 @@ def draw_combined_mhc_grid():
 
     entries = ([] if args.blind else [(legend_graphs['obs'], "Observed", "lp")]) + [
         (legend_graphs['exp'], "Expected", "l"),
-        (legend_graphs['exp1sigma'], "Expected #pm1#sigma", "f"),
-        (legend_graphs['exp2sigma'], "Expected #pm2#sigma", "f"),
+        (legend_graphs['exp1sigma'], "68% CL expected", "f"),
+        (legend_graphs['exp2sigma'], "95% CL expected", "f"),
     ]
 
     # TLegend packs its entries against its LEFT edge, so a pad that merely ends
@@ -841,7 +841,12 @@ def draw_combined_mhc_grid():
     cms_label.SetTextFont(61)
     cms_label.SetTextSize(COMBINE_CMS_SIZE)
     cms_label.SetTextAlign(11)
-    cms_label.DrawLatex(header_left, COMBINE_HEADER_Y, "CMS")
+    if args.private_work:
+        cms_label.SetTextFont(52)
+        cms_label.SetTextSize(0.60 * COMBINE_CMS_SIZE)
+        cms_label.DrawLatex(header_left, COMBINE_HEADER_Y, PRIVATE_WORK_TEXT)
+    else:
+        cms_label.DrawLatex(header_left, COMBINE_HEADER_Y, "CMS")
     keepalive.append(cms_label)
     if args.preliminary:
         # Out-of-frame header: "Preliminary" follows "CMS" on the same line, in
@@ -932,7 +937,7 @@ def draw_combined_mhc_grid():
     y_title.DrawLatex(COMBINE_Y_TITLE_X, top_frame_top, COMBINE_Y_TITLE)
     keepalive.append(y_title)
 
-    output_base = (f"plots/Paper/Limits/{args.mode}/{args.era}/"
+    output_base = (f"plots/{'PW' if args.private_work else 'Paper'}/Limits/{args.mode}/{args.era}/"
                   f"limit.{args.era}{_ch_suffix}.combineMHc{_output_suffix}")
     os.makedirs(os.path.dirname(output_base), exist_ok=True)
     canv.SaveAs(f"{output_base}.pdf")
@@ -987,8 +992,8 @@ if args.method == "Baseline":
     if not args.blind:
         leg.AddEntry(graphs['obs'], "Observed", "lp")
     leg.AddEntry(graphs['exp'], "Expected", "l")
-    leg.AddEntry(graphs['exp1sigma'], "Expected #pm1#sigma", "f")
-    leg.AddEntry(graphs['exp2sigma'], "Expected #pm2#sigma", "f")
+    leg.AddEntry(graphs['exp1sigma'], "68% CL expected", "f")
+    leg.AddEntry(graphs['exp2sigma'], "95% CL expected", "f")
 
     print(f"Created Brazilian plot with {len(limits)} mass points (Baseline, MHc{mhc_value})")
 
@@ -1123,8 +1128,8 @@ elif args.method == "ParticleNet":
     if not args.blind:
         leg.AddEntry(graphs_pnet['obs'], "Observed", "lp")
     leg.AddEntry(graphs_pnet['exp'], "Expected", "l")
-    leg.AddEntry(graphs_pnet['exp1sigma'], "Expected #pm1#sigma", "f")
-    leg.AddEntry(graphs_pnet['exp2sigma'], "Expected #pm2#sigma", "f")
+    leg.AddEntry(graphs_pnet['exp1sigma'], "68% CL expected", "f")
+    leg.AddEntry(graphs_pnet['exp2sigma'], "95% CL expected", "f")
     if args.stack_baseline:
         leg.AddEntry(graphs_baseline_at_pnet['exp'], "w/o ParticleNet", "l")
 
@@ -1154,7 +1159,12 @@ _mode_suffix = (f".MHc{args.mhc}" if args.mhc is not None
 # dropped from the name (unlike the INPUT path above): both are fixed, so
 # encoding them here would only be noise.
 _output_root = "PW" if args.private_work else "Paper"
-output_base = (f"plots/{_output_root}/Limits/{args.mode}/{args.era}/limit.{args.era}"
+# --private-work single-channel panels (thesis appendix) go to a per-channel
+# directory, plots/PW/Limits/{mode}/{channel}/, next to the combined ones in
+# plots/PW/Limits/{mode}/{era}/.
+_output_dir_token = (args.channel if (args.private_work and args.channel != "Combined")
+                     else args.era)
+output_base = (f"plots/{_output_root}/Limits/{args.mode}/{_output_dir_token}/limit.{args.era}"
                f"{_ch_suffix}.{args.method}{_mode_suffix}")
 os.makedirs(os.path.dirname(output_base), exist_ok=True)
 

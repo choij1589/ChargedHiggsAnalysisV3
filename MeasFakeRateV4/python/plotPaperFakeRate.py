@@ -51,11 +51,16 @@ BINNING = {
     },
 }
 X_MAX = 100.
+# cmsstyle's default y title offset (0.78) on this landscape canvas puts the
+# title against the tick labels at paper size (CWR, Greg on Fig. 6), so widen
+# the left margin and push the title out.
+EXTRA_LEFT_SPACE = 0.04
+Y_TITLE_OFFSET = 1.0
 
 # cmsstyle hardcodes the in-frame offset of the CMS block at 3.5% of the frame
 # from its top-left corner, which puts the text on the axis ticks, so the paper
 # and preliminary figures place "CMS" (and "Preliminary" under it) themselves.
-CMS_LABEL_POS = (0.145, 0.875)
+CMS_LABEL_POS = (0.170, 0.875)  # 0.145 + the extra left space (0.025)
 CMS_LABEL_SIZE = 0.058
 PRELIMINARY_TEXT = "Preliminary"
 PRELIMINARY_SUFFIX = "_preliminary"
@@ -140,8 +145,9 @@ def plot_fakerate(era, measure, mode, output_path):
     configure_cms_style(mode)
     canvas = CMS.cmsCanvas(f"c_{era}_{measure}", ptcorr_bins[0], X_MAX, 0., 1.,
                            "p_{T}^{corr} [GeV]", binning["title"],
-                           square=False, iPos=11, extraSpace=0.015)
+                           square=False, iPos=11, extraSpace=EXTRA_LEFT_SPACE)
     CMS.GetCmsCanvasHist(canvas).GetYaxis().SetMaxDigits(1)
+    CMS.GetCmsCanvasHist(canvas).GetYaxis().SetTitleOffset(Y_TITLE_OFFSET)
 
     legend = CMS.cmsLeg(*LEGEND, textSize=LEGEND_TEXT_SIZE, columns=1)
     canvas.cd()

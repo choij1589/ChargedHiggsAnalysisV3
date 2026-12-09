@@ -47,8 +47,8 @@ BKG_LABELS = {
     "nonprompt": "Nonprompt",
     "diboson": "Diboson",
     "ttX": "t#bar{t}X",
-    "conv": "Conversions",
-    "others": "Others",
+    "conv": "Conversion",
+    "others": "Other",
 }
 
 # Signals are drawn as unfilled solid outlines: a translucent fill washes out
@@ -71,7 +71,10 @@ SYST_FILL_COLOR = 12
 
 # CMS block. cmsstyle's own in-frame placement sits on the top-left ticks, so the
 # paper plots position and size it themselves (see BaseCanvas._configure_cms_label).
-CMS_LABEL_POS = (0.20, 0.865)
+PAPER_X_TITLE_OFFSET = 1.05
+# x is 0.0008 left of the caption so that the "C" and the "S" of the caption
+# below line up on their visible edges (CWR, author).
+CMS_LABEL_POS = (0.1992, 0.865)
 CMS_LABEL_SIZE = 0.070
 # Thesis figures: non-approved, so "Private work (CMS data)" replaces the CMS
 # mark, in the extra-text style (font 52, 0.76 of the logo size). Unlike the CMS
@@ -88,6 +91,14 @@ PRELIMINARY_CHANNEL_POS = (CHANNEL_POS[0], CHANNEL_POS[1] - 0.05)
 # With the private-work label, the caption sits under cmsstyle's iPos=11 block,
 # at the same position as the DiLepton control-region caption.
 PRIVATE_WORK_CHANNEL_POS = (0.22, 0.75)
+# Thesis grids with the legend in its own panel: same label layout as the
+# DiLepton control-region plots (DiLepton/python/plot.py --no-legend). The
+# "Private work" label is drawn further into the frame than cmsstyle puts it,
+# clear of the ticks, and the caption takes the place of the legend.
+PRIVATE_WORK_GRID_LABEL_POS = (0.21, 0.87)
+PRIVATE_WORK_GRID_LABEL_SIZE = 0.055
+PRIVATE_WORK_GRID_CHANNEL_POS = (0.80, 0.80)
+PRIVATE_WORK_GRID_CHANNEL_SIZE = 0.080
 # Multiplicities: the overflow is folded into the last bin, and the axis is
 # labelled at integers only.
 PRIVATE_WORK_X_RANGES = {
@@ -98,6 +109,11 @@ CHANNEL_SIZE = 0.063
 # The longest caption, "Z+nonprompt CR", reaches as far as the Z peak at this
 # size, so the control regions get more headroom than the signal regions.
 CR_Y_HEADROOM_SCALE = 1.2
+# The ttZ CR is defined by 60 < m(ee) < 120 GeV (paper Section 5), unlike the
+# Z+nonprompt CRs (|m - mZ| < 10 GeV), so its panel shows the full window in
+# 2 GeV bins (CWR referee: the 81-101 GeV panel did not match the definition).
+TTZ_ZCAND_X_RANGE = [60, 120]
+TTZ_ZCAND_REBIN = 2
 # Thesis plots: one bin width per quantity in every region -- lepton and jet pT
 # in 10 GeV, their eta in 0.2. The rebin factor is derived from the filled
 # binning (render_paper_plot), so the width is what is stated here.
@@ -142,7 +158,7 @@ LEGEND_PANEL_ROW_SPACING = 1.55  # row pitch in units of the text size
 # Two side-by-side columns, mirroring the plots: signals on the left, data and
 # backgrounds on the right. Each sets its own symbol width (the TLegend margin)
 # to leave its text as much room as it needs; the pair is centred on the panel.
-LEGEND_PANEL_COLUMN_GAP = 0.04
+LEGEND_PANEL_COLUMN_GAP = 0.10  # room for "Conversion" before the signal column
 LEGEND_PANEL_BKG_WIDTH = 0.33
 LEGEND_PANEL_BKG_MARGIN = 0.30
 LEGEND_PANEL_SIGNAL_WIDTH = 0.34
@@ -308,6 +324,8 @@ def build_config(histkey, channel, options):
     # shared with the SignalRegionStudyV3 paper plots.
     config["rRange"] = [0.0, 2.0] if channel.startswith("SR") else [0.5, 1.5]
     config["maxDigits"] = 3
+    # Clear of the tick labels (CWR, Greg: "The x axis titles should be lowered").
+    config["xTitleOffset"] = PAPER_X_TITLE_OFFSET
     config["blind"] = options.blind
     config["overflow"] = True
     config["iPos"] = 11
@@ -317,7 +335,8 @@ def build_config(histkey, channel, options):
     config["extraText"] = PRELIMINARY_TEXT if options.preliminary else ""
     if options.private_work:
         del config["cmsPosX"], config["cmsPosY"], config["cmsLabelSize"]
-        CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+        # Drawn after the canvas (render_paper_plot), clear of the ticks.
+        CMS.SetCmsText("")
         if histkey in PRIVATE_WORK_X_RANGES:
             config["xRange"] = PRIVATE_WORK_X_RANGES[histkey]
     config["legend"] = BKG_LEGEND
@@ -344,6 +363,8 @@ def build_config(histkey, channel, options):
         config["yTitle"] = "Events"
         if channel == "TTZ2E1Mu":
             config["xTitle"] = "m(e^{+}e^{-}) [GeV]"
+            config["xRange"] = TTZ_ZCAND_X_RANGE
+            config["rebin"] = TTZ_ZCAND_REBIN
         # In the Z+gamma CRs the Z candidate is all three leptons (Z -> ll gamma,
         # the photon converted): PromptAnalyzer fills and cuts on m(3l).
         elif channel in ZG_ZCAND_TITLES:
@@ -360,6 +381,17 @@ def build_config(histkey, channel, options):
     else:
         config["channelPosX"], config["channelPosY"] = CHANNEL_POS
     config["channelSize"] = CHANNEL_SIZE
+    if options.private_work and not options.draw_legends:
+        CMS.SetCmsText("")
+        config["channelPosX"], config["channelPosY"] = PRIVATE_WORK_GRID_CHANNEL_POS
+        config["channelAlign"] = 22
+        config["channelSize"] = PRIVATE_WORK_GRID_CHANNEL_SIZE
+    if "1E" in channel and "xTitle" in config:
+        # One electron per event, so no ordering index on the axis.
+        config["xTitle"] = config["xTitle"].replace("(e1)", "(e)")
+    if "1Mu" in channel and "xTitle" in config:
+        # Likewise one muon per event.
+        config["xTitle"] = config["xTitle"].replace("(#mu1)", "(#mu)")
     # Control regions get the extra headroom in every thesis plot, not only the
     # Z-candidate mass: their captions are the longest, and the falling pT spectra
     # peak in the first bin, right under them.
@@ -728,8 +760,9 @@ def render_paper_legend(options, with_signals=True):
     if signal_entries:
         total_width = (LEGEND_PANEL_SIGNAL_WIDTH + LEGEND_PANEL_COLUMN_GAP
                        + LEGEND_PANEL_BKG_WIDTH)
-        signal_x1 = 0.5 * (1.0 - total_width)
-        bkg_x1 = signal_x1 + LEGEND_PANEL_SIGNAL_WIDTH + LEGEND_PANEL_COLUMN_GAP
+        # Backgrounds on the left, signals on the right (CWR, author).
+        bkg_x1 = 0.5 * (1.0 - total_width)
+        signal_x1 = bkg_x1 + LEGEND_PANEL_BKG_WIDTH + LEGEND_PANEL_COLUMN_GAP
     else:
         # Nothing to sit beside, so the single column is centred instead.
         bkg_x1 = 0.5 * (1.0 - LEGEND_PANEL_BKG_WIDTH)
@@ -819,6 +852,17 @@ def data_inclusive_y_range(data, total, config, signals=None):
     return [0.0, y_max * config["yHeadroom"]]
 
 
+def set_bin_width_y_title(config, data):
+    """Paper mass plots have fixed bins, so the y axis states the bin width
+    ("Events / 2 GeV"), as the CMS publication guidelines ask (CWR, Greg)."""
+    axis = data.GetXaxis()
+    widths = {round(axis.GetBinWidth(i), 6) for i in range(1, axis.GetNbins() + 1)}
+    if len(widths) != 1:
+        return
+    width = widths.pop() * config.get("rebin", 1)
+    config["yTitle"] = f"Events / {width:g} GeV"
+
+
 def render_paper_plot(channel, histkey, options):
     config = build_config(histkey, channel, options)
     data, bkgs, signals, total_syst = load_plot_objects(channel, histkey, config, options)
@@ -826,6 +870,8 @@ def render_paper_plot(channel, histkey, options):
     if width is not None:
         set_rebin_to_width(config, data, width)
     adaptive_edges = apply_adaptive_binning(config, bkgs, options, histkey)
+    if not options.private_work and not adaptive_edges and histkey.endswith("mass"):
+        set_bin_width_y_title(config, data)
 
     output_path = build_output_path(channel, histkey, options)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -840,6 +886,11 @@ def render_paper_plot(channel, histkey, options):
 
     plotter = ComparisonCanvas(data, bkgs, config, total_syst=total_syst)
     plotter.drawPadUp()
+    if options.private_work:
+        plotter.canv.cd(1)
+        CMS.drawText(PRIVATE_WORK_TEXT, posX=PRIVATE_WORK_GRID_LABEL_POS[0],
+                     posY=PRIVATE_WORK_GRID_LABEL_POS[1], font=52, align=13,
+                     size=PRIVATE_WORK_GRID_LABEL_SIZE)
     if signals:
         plotter.drawSignals(signals)
     plotter.drawPadDown()

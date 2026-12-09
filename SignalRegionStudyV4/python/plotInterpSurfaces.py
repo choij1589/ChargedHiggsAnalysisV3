@@ -227,22 +227,44 @@ def main():
                         help="hide points whose error bar exceeds this "
                              "fraction of the plotted value range "
                              "(0 = draw every point); display only")
+    parser.add_argument("--private-work", dest="private_work",
+                        action="store_true",
+                        help="thesis label 'Private work (CMS simulation)' "
+                             "and notation, PDF into "
+                             "plots/PW/signal_model/{params,yield}/")
+    parser.add_argument("--no-legend", dest="legend", action="store_false",
+                        help="omit the mHc legend from the surface plots")
+    parser.add_argument("--legend-panel", action="store_true",
+                        help="also write the mHc legend alone as legend.pdf "
+                             "(the first panel of a thesis grid)")
     args = parser.parse_args()
+    if args.private_work:
+        interp_plot_utils.enable_private_work()
+    interp_plot_utils.SURFACE_LEGEND = args.legend
 
+    def _outdir(kind):
+        if args.private_work:
+            return os.path.join(srspaths.module_dir(), "plots", "PW",
+                                "signal_model", kind)
+        return srspaths.interpolation_global_plots_dir(kind)
+
+    ext = ".pdf" if args.private_work else ".png"
     mhcs = interpolation_config.mhc_grid()
     total = 0
     if args.kind in (None, "shape") or args.all:
-        outdir = srspaths.interpolation_global_plots_dir("params")
+        outdir = _outdir("params")
         os.makedirs(outdir, exist_ok=True)
         plot_shape_surfaces(mhcs, outdir, args.max_error_frac)
-        n = len([f for f in os.listdir(outdir) if f.endswith(".png")])
+        if args.legend_panel:
+            interp_plot_utils.write_surface_legend_panel(mhcs, outdir)
+        n = len([f for f in os.listdir(outdir) if f.endswith(ext)])
         print(f"Wrote {n} shape-surface plots into {outdir}")
         total += n
     if args.kind in (None, "yield") or args.all:
-        outdir = srspaths.interpolation_global_plots_dir("yield")
+        outdir = _outdir("yield")
         os.makedirs(outdir, exist_ok=True)
         plot_yield_surfaces(mhcs, outdir, args.max_error_frac)
-        n = len([f for f in os.listdir(outdir) if f.endswith(".png")])
+        n = len([f for f in os.listdir(outdir) if f.endswith(ext)])
         print(f"Wrote {n} yield-surface plots into {outdir}")
         total += n
     print(f"{total} surface plots in total")

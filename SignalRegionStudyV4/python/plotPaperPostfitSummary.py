@@ -368,7 +368,7 @@ def build_config(channel, edges, data, backgrounds, display_low, display_high,
         "CoM": f"{EnergyInfo['Run3']:g} TeV",
         "run_label": (f"{LumiInfo['Run2']:g} fb^{{#minus1}} ({EnergyInfo['Run2']:g} TeV) + "
                       f"{LumiInfo['Run3']:g} fb^{{#minus1}}"),
-        "xTitle": "m(#mu^{+}, #mu^{-}) [GeV]",
+        "xTitle": "m(#mu^{+}#mu^{-}) [GeV]",
         "yTitle": f"Events / {BIN_WIDTH:g} GeV",
         "rTitle": RATIO_LABEL,
         "systSrc": SYST_LABEL,

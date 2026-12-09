@@ -30,6 +30,25 @@ from plotter import (LumiInfo, PALETTE, PALETTE_LONG,
 ROOT.gROOT.SetBatch(True)
 
 _HELD_OUT_COLOR = ROOT.TColor.GetColor("#5790fc")
+
+# Private-work (thesis) mode, switched on once per process by the plotting
+# scripts' --private-work flag (enable_private_work). Simulation-only figures,
+# so "Private work (CMS simulation)" replaces the CMS mark in the extra-text
+# style, as in DiLepton/python/plot.py; channel and mass labels use the thesis
+# notation, the internal diagnostic text lines are dropped, and the canvases
+# are saved as PDF. Default behaviour is unchanged.
+PRIVATE_WORK = False
+PRIVATE_WORK_TEXT = "Private work (CMS simulation)"
+# Thesis grids draw the mHc legend once, in its own panel
+# (write_surface_legend_panel); plot_surface_slices then omits it.
+SURFACE_LEGEND = True
+
+
+def enable_private_work():
+    global PRIVATE_WORK
+    PRIVATE_WORK = True
+    CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+    CMS.SetExtraText("")
 _CURVE_COLOR = ROOT.TColor.GetColor("#e42536")
 _BAND_COLOR = ROOT.TColor.GetColor("#e42536")
 
@@ -37,14 +56,17 @@ _BAND_COLOR = ROOT.TColor.GetColor("#e42536")
 # --------------------------------------------------------------- primitives
 
 def _set_lumi_energy(period_or_era):
-    CMS.SetLumi(LumiInfo[period_or_era], run=period_or_era)
+    run = period_or_era
+    if PRIVATE_WORK and period_or_era in ("Run2", "Run3"):
+        run = f"Run {period_or_era[-1]}"
+    CMS.SetLumi(LumiInfo[period_or_era], run=run)
     CMS.SetEnergy(get_CoM_energy(period_or_era))
 
 
 def graph_canvas(name, xtitle, ytitle, xmin, xmax, ymin, ymax,
                  period_or_era, logy=False, extra_text="Simulation Preliminary"):
     """Single-pad square cmsstyle canvas for a curve/points plot."""
-    CMS.SetExtraText(extra_text)
+    CMS.SetExtraText("" if PRIVATE_WORK else extra_text)
     _set_lumi_energy(period_or_era)
     canv = CMS.cmsCanvas(name, xmin, xmax, ymin, ymax, xtitle, ytitle,
                          square=True, iPos=11, extraSpace=0.02)
@@ -104,7 +126,8 @@ def points_graph(xs, ys, yerrs, filled=True, color=ROOT.kBlack):
 
 def _save(canv, outdir, name):
     os.makedirs(outdir, exist_ok=True)
-    canv.SaveAs(os.path.join(outdir, f"{name}.png"))
+    ext = "pdf" if PRIVATE_WORK else "png"
+    canv.SaveAs(os.path.join(outdir, f"{name}.{ext}"))
     canv.Close()
 
 
@@ -143,6 +166,14 @@ _CHANNEL_LABELS = {
 # in the regular font one text height below. The y start assumes iPos=11, i.e.
 # "CMS"/"Simulation Preliminary" inside the frame.
 INFO_TEXT_POS = (0.22, 0.72)
+# Private work: thesis notation for the final states, the SR3Mu pairing
+# variant spelled out.
+_PW_CHANNEL_LABELS = {
+    "SR1E2Mu": "e#mu#mu",
+    "SR3Mu": "#mu#mu#mu",
+    "SR3Mu_lowM": "#mu#mu#mu, lower-mass pair",
+    "SR3Mu_highM": "#mu#mu#mu, higher-mass pair",
+}
 INFO_TEXT_SIZE = 0.05
 REGION_TAG = "SR"
 
@@ -155,6 +186,14 @@ def draw_info_text(lines, posX=INFO_TEXT_POS[0], posY=INFO_TEXT_POS[1],
     `step` overrides the line pitch; lines carrying both a subscript and a
     superscript need more than one text height to clear each other."""
     pitch = size if step is None else step
+    if PRIVATE_WORK:
+        # No "SR" region tag in the thesis panels: the final state alone,
+        # in the regular font, where the tag used to be.
+        lines = [line for line in lines if line != REGION_TAG]
+        for i, line in enumerate(lines):
+            CMS.drawText(line, posX=posX, posY=posY - i * pitch,
+                         font=42, align=0, size=size)
+        return
     for i, line in enumerate(lines):
         CMS.drawText(line, posX=posX, posY=posY - i * pitch,
                      font=62 if i == 0 else 42, align=0, size=size)
@@ -173,6 +212,8 @@ def channel_label(cat_key):
         if name.endswith(period):
             name = name[:-len(period)]
             break
+    if PRIVATE_WORK:
+        return _PW_CHANNEL_LABELS.get(name, name)
     return _CHANNEL_LABELS.get(name, name)
 
 
@@ -774,7 +815,34 @@ def _drop_wide_error_points(series, ys_all, max_error_frac, name):
 
 
 def mhc_legend_label(mhc):
+    if PRIVATE_WORK:
+        return f"m_{{H^{{+}}}} = {mhc} GeV"
     return f"m_{{H^{{#pm}}}} = {mhc} GeV"
+
+
+def write_surface_legend_panel(keys, outdir, name="legend",
+                                legend_label=mhc_legend_label):
+    """The legend of plot_surface_slices on its own square canvas, for the
+    first panel of a thesis grid: one entry per key, point with line, in the
+    colours plot_surface_slices gives the sorted keys."""
+    canv = ROOT.TCanvas(f"c_{name}", "", 800, 800)
+    canv.SetFillStyle(0)
+    leg = ROOT.TLegend(0.18, 0.12, 0.82, 0.88)
+    leg.SetBorderSize(0)
+    leg.SetFillStyle(0)
+    leg.SetTextFont(42)
+    leg.SetTextSize(0.065)
+    keep = []
+    for i, key in enumerate(sorted(keys)):
+        color = PALETTE_LONG[i % len(PALETTE_LONG)]
+        gp = points_graph([0.0], [0.0], [0.1], color=color)
+        gp.SetLineColor(color)
+        gp.SetLineWidth(3)
+        gp.SetMarkerSize(2.0)
+        keep.append(gp)
+        leg.AddEntry(gp, legend_label(key), "lpe")
+    leg.Draw()
+    _save(canv, outdir, name)
 
 
 def plot_surface_slices(title, xtitle, ytitle, series, outdir, name,
@@ -835,7 +903,10 @@ def plot_surface_slices(title, xtitle, ytitle, series, outdir, name,
         ymin, ymax = lo - pad, hi + pad * 2
     canv = graph_canvas(name, xtitle, ytitle, min(xs_all) - 2,
                         max(xs_all) + 2, ymin, ymax, period_or_era, logy=logy)
-    leg = CMS.cmsLeg(0.62, 0.60, 0.92, 0.90, textSize=0.028)
+    # Private work: the label line is wider than "CMS", so the legend starts
+    # below it.
+    leg_box = (0.62, 0.55, 0.92, 0.85) if PRIVATE_WORK else (0.62, 0.60, 0.92, 0.90)
+    leg = CMS.cmsLeg(*leg_box, textSize=0.028) if SURFACE_LEGEND else None
     keep = []
     for i, key in enumerate(key_order or sorted(series)):
         color = PALETTE_LONG[i % len(PALETTE_LONG)]
@@ -848,8 +919,9 @@ def plot_surface_slices(title, xtitle, ytitle, series, outdir, name,
             gp = points_graph(list(px), list(py), list(pe), color=color)
             CMS.cmsObjectDraw(gp, "PE")
             keep.append(gp)
-            leg.AddEntry(gp, legend_label(key), "pe")
-        else:
+            if leg is not None:
+                leg.AddEntry(gp, legend_label(key), "pe")
+        elif leg is not None:
             leg.AddEntry(g, legend_label(key), "l")
     draw_info_text([title] if isinstance(title, str) else list(title))
     canv.RedrawAxis()
@@ -999,7 +1071,7 @@ def plot_residual_vs_mA(name, header, series, bands, outdir, period_or_era,
     # Anchored at the top of the frame and grown downwards: one column
     # always fits that way, and one column cannot overlap itself.
     n_entries = max(len(series), 1)
-    leg_top = _frame_hi - 0.01
+    leg_top = _frame_hi - (0.065 if PRIVATE_WORK else 0.01)
     leg = CMS.cmsLeg(0.66, leg_top - n_entries * 0.036, 0.93, leg_top,
                      textSize=0.026)
     for mhc in sorted(series):
@@ -1030,7 +1102,9 @@ def plot_residual_vs_mA(name, header, series, bands, outdir, period_or_era,
                                 band_top_ndc + 2.0 * INFO_TEXT_SIZE),
                        size=INFO_TEXT_SIZE)
     # The cell's numbers along the bottom of the panel, last line just
-    # above the axis.
+    # above the axis. Internal diagnostics: not drawn in private-work mode.
+    if PRIVATE_WORK:
+        info_lines = ()
     for i, line in enumerate(info_lines):
         CMS.drawText(line, posX=INFO_TEXT_POS[0],
                      posY=_frame_lo + 0.020 + (len(info_lines) - 1 - i) * 0.030,

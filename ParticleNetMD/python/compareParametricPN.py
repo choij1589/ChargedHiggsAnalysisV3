@@ -161,7 +161,22 @@ def build_eval_data(args, config_data: Dict, ma_value: int, append_ma: bool):
         ma_center = float(param_cfg.get("ma_center", 90.0))
         ma_scale = float(param_cfg.get("ma_scale", 10.0))
         return [clone_with_ma(item, ma_value, ma_center, ma_scale) for item in data]
-    return [item.clone() for item in data]
+    return data  # no copy: the caller owns the loaded list
+
+
+def append_ma_inplace(data_list, ma_value: int, config_data: Dict) -> None:
+    """Add the normalized mA graph feature to already-loaded graphs, without copying them."""
+    param_cfg = config_data.get("parametric_config", {})
+    ma_center = float(param_cfg.get("ma_center", 90.0))
+    ma_scale = float(param_cfg.get("ma_scale", 10.0))
+    ma_norm = (float(ma_value) - ma_center) / ma_scale
+    for item in data_list:
+        graph_input = item.graphInput
+        if graph_input.dim() == 1:
+            graph_input = graph_input.view(1, -1)
+        item.graphInput = torch.cat([graph_input, torch.tensor([[ma_norm]], dtype=graph_input.dtype)], dim=1)
+        item.param_mA = torch.tensor([float(ma_value)], dtype=torch.float)
+        item.param_mA_norm = torch.tensor([float(ma_norm)], dtype=torch.float)
 
 
 def evaluate(model, data_list, batch_size: int, device: torch.device):
@@ -639,6 +654,11 @@ def parse_arguments():
     parser.add_argument("--mass-sculpting-overlay-only", action="store_true",
                         help="Only draw the test-only ParticleNetMD-vs-ParametricPN mass-sculpting overlay canvases.")
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--save-predictions", action="store_true",
+                        help="Write the test predictions of both models to MA<mA>/predictions_{baseline,parametric}.npz "
+                             "(input of plotThesisClassifierStudies.py).")
+    parser.add_argument("--predictions-only", action="store_true",
+                        help="With --save-predictions: write the prediction files and skip all plots and summaries.")
     return parser.parse_args()
 
 
@@ -649,6 +669,8 @@ def main():
     make_full_plot_set = not args.roc_overlay_only and not args.mass_sculpting_overlay_only
     make_roc_overlay = args.roc_overlay_only or make_full_plot_set
     make_mass_sculpting_overlay = args.mass_sculpting_overlay_only or make_full_plot_set
+    if args.predictions_only:
+        make_full_plot_set = make_roc_overlay = make_mass_sculpting_overlay = False
 
     workdir = Path(os.environ["WORKDIR"]) / "ParticleNetMD"
     config_data = load_sgl_config(args.config).config
@@ -675,16 +697,23 @@ def main():
         baseline_model = load_model(baseline_dir / "model.pt", baseline_dir / "model_info.json", device)
 
         print(f"  Loading evaluation datasets for MA{ma_value}", flush=True)
-        baseline_data = build_eval_data(args, config_data, ma_value, append_ma=False)
-        param_data = build_eval_data(args, config_data, ma_value, append_ma=True)
+        # One copy of the graphs in memory (the two-copy version was OOM-killed on a 31 GB machine):
+        # evaluate the per-mass model first, then add the mA feature in place for the parametric model.
+        eval_data = build_eval_data(args, config_data, ma_value, append_ma=False)
         print(f"  Evaluating baseline and parametric models for MA{ma_value}", flush=True)
         predictions = {
-            "baseline": evaluate(baseline_model, baseline_data, args.batch_size, device),
-            "parametric": evaluate(param_model, param_data, args.batch_size, device),
+            "baseline": evaluate(baseline_model, eval_data, args.batch_size, device),
         }
+        append_ma_inplace(eval_data, ma_value, config_data)
+        predictions["parametric"] = evaluate(param_model, eval_data, args.batch_size, device)
+        del eval_data
 
         ma_dir = out_dir / f"MA{ma_value}"
         ma_dir.mkdir(parents=True, exist_ok=True)
+        if args.save_predictions:
+            for model_key, pred in predictions.items():
+                np.savez_compressed(ma_dir / f"predictions_{model_key}.npz", **pred)
+            print(f"  Saved predictions to {ma_dir}", flush=True)
         print(f"  Making plots for MA{ma_value}", flush=True)
         if make_roc_overlay:
             make_test_roc_overlay(ma_value, predictions, ma_dir)

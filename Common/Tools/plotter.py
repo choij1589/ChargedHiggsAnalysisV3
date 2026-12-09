@@ -621,6 +621,12 @@ class ComparisonCanvas(BaseCanvas):
 
         hdf.GetYaxis().SetMaxDigits(config.get("maxDigits", 3))
 
+        # Optional: move the x axis title of the bottom pad away from the tick
+        # labels (paper figures, CWR).
+        if config.get("xTitleOffset") is not None and not no_ratio:
+            CMS.GetCmsCanvasHist(self.canv.cd(2)).GetXaxis().SetTitleOffset(config["xTitleOffset"])
+            self.canv.cd(1)
+
         # Create legend AFTER setting log scales
         self.leg = self._create_legend(config)
 
@@ -1048,7 +1054,7 @@ class FitCanvasWithRatio(BaseCanvas):
 
         # Configure CMS style
         lumiInfo, run = self._configure_cms_style(config)
-        CMS.SetExtraText("Simulation Preliminary")
+        CMS.SetExtraText(config.get("extraText", "Simulation Preliminary"))
 
         # Create canvas
         self.canv = CMS.cmsDiCanvas("", xmin, xmax,
@@ -1123,6 +1129,9 @@ class FitCanvasWithRatio(BaseCanvas):
                          ROOT.RooFit.LineWidth(comp.get("width", 2)))
 
         frame.SetTitle("")
+        # Optional headroom above the RooPlot's own maximum (off by default).
+        if self.config.get("frameYScale") is not None:
+            frame.SetMaximum(frame.GetMaximum() * self.config["frameYScale"])
         frame.GetYaxis().SetTitle(self.config.get("yTitle", "Events"))
         frame.GetXaxis().SetLabelSize(0)
         frame.GetXaxis().SetTitleSize(0)
@@ -1132,11 +1141,13 @@ class FitCanvasWithRatio(BaseCanvas):
         CMS.CMS_lumi(self.canv.cd(1), self.config.get("iPos", 11))
 
         # Legend entries
-        CMS.addToLegend(self.leg, (frame.findObject("mc_data"), "Signal MC", "PE"))
+        CMS.addToLegend(self.leg, (frame.findObject("mc_data"),
+                                   self.config.get("mcLabel", "Signal MC"), "PE"))
+        chi2_label = self.config.get("chi2Label", "ndf")
         for idx, (name, (model, npar, lstyle)) in enumerate(self.fit_models.items()):
             chi2 = self.chi2_values[name]
             CMS.addToLegend(self.leg, (frame.findObject(f"fit_{name}"),
-                            f"{name}  #chi^{{2}}/ndf = {chi2:.1f}", "L"))
+                            f"{name}  #chi^{{2}}/{chi2_label} = {chi2:.1f}", "L"))
         for comp in self.config.get("components", []):
             CMS.addToLegend(self.leg, (frame.findObject(f"comp_{comp['pdf']}"),
                             comp["label"], "L"))

@@ -71,8 +71,8 @@ BKG_LABELS = {
     "nonprompt": "Nonprompt",
     "diboson": "Diboson",
     "ttX": "t#bar{t}X",
-    "conv": "Conversions",
-    "others": "Others",
+    "conv": "Conversion",
+    "others": "Other",
 }
 DATA_LABEL = "Data"
 SYST_LABEL = "Stat.+Syst."
@@ -112,7 +112,8 @@ EFF_B_TARGET = 0.20
 THRESHOLD_COLOR = ROOT.kRed + 1
 THRESHOLD_LINE_STYLE = 7
 THRESHOLD_LINE_WIDTH = 3
-THRESHOLD_LABEL = f"#varepsilon_{{B}} = {EFF_B_TARGET:.0%} cut"
+# "threshold" rather than "cut" (CMS jargon list, CWR).
+THRESHOLD_LABEL = f"#varepsilon_{{B}} = {EFF_B_TARGET:.0%} threshold"
 
 # CMS block. cmsstyle hardcodes the in-frame offsets of "CMS"/"Preliminary" at
 # 3.5% of the frame from its top-left corner, which at this panel size puts the
@@ -202,9 +203,10 @@ PRIVATE_WORK_INFO_SIZE = 0.038
 # Standalone legend panel geometry, in NDC of a canvas the size of a plot panel.
 LEGEND_KEY = "legend"
 LEGEND_PANEL_ROW_SPACING = 1.55  # row pitch in units of the text size
-LEGEND_PANEL_WIDTH = 0.42
+LEGEND_PANEL_WIDTH = 0.62
 LEGEND_PANEL_MARGIN = 0.26
-LEGEND_PANEL_TEXT_SIZE = 0.040
+# Same text size as the Fig. 4 and Fig. 5 legend panels (Greg, CWR).
+LEGEND_PANEL_TEXT_SIZE = 0.055
 
 
 def parse_args():
@@ -670,7 +672,8 @@ def build_config(region, edges, draw_legend=False, y_range=None, private_work=Fa
         "run_label": (f"{LumiInfo['Run2']:g} fb^{{#minus1}} ({EnergyInfo['Run2']:g} TeV) + "
                       f"{LumiInfo['Run3']:g} fb^{{#minus1}}"),
         "xTitle": "Modified LR Score",
-        "yTitle": "Events",
+        # Adaptive (unequal) bins, so the counts are per bin (Greg, CWR).
+        "yTitle": "Events / bin",
         "rTitle": RATIO_LABEL,
         "systSrc": SYST_LABEL,
         # Histograms are already adaptively rebinned before construction.
@@ -721,7 +724,10 @@ def build_config(region, edges, draw_legend=False, y_range=None, private_work=Fa
         # cmsstyle places the label itself (iPos=11), so the paper's custom
         # CMS-block position is dropped.
         del config["cmsPosX"], config["cmsPosY"], config["cmsLabelSize"]
-        CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+        # Drawn after the canvas, clear of the ticks, with the x title lowered,
+        # as in the DiLepton control-region plots.
+        CMS.SetCmsText("")
+        config["xTitleOffset"] = 1.05
         config["rTitle"] = PRIVATE_WORK_RATIO_LABEL
     else:
         CMS.SetCmsText("CMS", font=61, size=0.75)
@@ -960,6 +966,16 @@ def render_paper_legend(output_root, with_signal=True):
     return out_path
 
 
+def draw_mass_label(plotter, masspoint):
+    """Mass point of the panel, in the top right, when the legend is the shared
+    standalone panel and so no longer carries it (paper 2x2 layout, CWR)."""
+    pad = plotter.canv.cd(1)
+    x_text, y_text = offset_ndc_by_points(pad, *MASS_LABEL_POS, *MASS_LABEL_OFFSET_PT)
+    CMS.drawText(format_signal_label(masspoint), posX=x_text, posY=y_text,
+                 font=42, align=32, size=MASS_LABEL_SIZE)
+    pad.RedrawAxis()
+
+
 def draw_masspoint(region, masspoint, output_root, base_width=BASE_WIDTH, draw_legend=False,
                    private_work=False, preliminary=False):
     data, bkgs, signals, edges, threshold = build_plot_objects(
@@ -974,6 +990,9 @@ def draw_masspoint(region, masspoint, output_root, base_width=BASE_WIDTH, draw_l
 
     plotter = ComparisonCanvas(data, bkgs, config)
     plotter.drawPadUp()
+    if private_work:
+        plotter.canv.cd(1)
+        CMS.drawText(PRIVATE_WORK_TEXT, posX=0.21, posY=0.87, font=52, align=13, size=0.055)
     if signals:
         draw_integrated_signal(plotter, signals, masspoint, draw_legend=draw_legend)
     plotter.drawPadDown()
@@ -982,6 +1001,8 @@ def draw_masspoint(region, masspoint, output_root, base_width=BASE_WIDTH, draw_l
     draw_threshold_overlay(plotter, threshold)
     if private_work and region == "TTZCR":
         draw_private_work_info(plotter, masspoint)
+    if not draw_legend and not private_work and signals:
+        draw_mass_label(plotter, masspoint)
     plotter.canv.SaveAs(str(out_path))
     return out_path, edges, threshold
 
@@ -991,6 +1012,9 @@ def main():
     args = parse_args()
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.INFO, format="%(levelname)s - %(message)s")
     SIGNAL_SOURCE = args.signal_source
+    if args.private_work:
+        # Thesis ruling: the rare-process group is named "Others".
+        BKG_LABELS["others"] = "Others"
 
     if args.masspoint == "all":
         selected = DEFAULT_MASSPOINTS
