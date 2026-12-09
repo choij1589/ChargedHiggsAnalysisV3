@@ -5,9 +5,10 @@
 # NFS door, every systematic tree opens its own TFile on the same file
 # (29 handles per file), and the resulting small random reads stall under
 # load (measured 2026-12-09: ~20 kB/s, 3 CPU-min in 61 wall-min). The
-# shared backgrounds/data/nonprompt (~12 GB) are what every seed reads,
-# so only those are copied; everything else is a per-entry symlink back
-# to pnfs.
+# shared backgrounds/data/nonprompt (~12 GB) are what every Baseline seed
+# reads, and the per-mHc ParticleNet shared-scores dirs (~350 GB) are what
+# every ParticleNet seed reads, so those are copied; everything else is a
+# per-entry symlink back to pnfs.
 #
 # pnfs is the source of truth. /d0 may be purged at any time: re-run this
 # script to rebuild, and run --verify before any campaign. A purged file
@@ -16,8 +17,8 @@
 # Layout produced under $SRS_SAMPLES_CACHE (mirrors pnfs samples/):
 #   {era}/{SR1E2Mu,SR3Mu_lowM,SR3Mu_highM}/<shared>.root   copied (adler32-checked)
 #   {era}/{SR1E2Mu,SR3Mu_lowM,SR3Mu_highM}/MHc*.root       symlink -> pnfs
-#   {era}/{SR1E2Mu,SR3Mu}/MHc*/                            symlink -> pnfs (ParticleNet dirs)
-#   {era}/SR3Mu, {era}/TTZ2E1Mu                            directories of symlinks -> pnfs
+#   {era}/{SR1E2Mu,SR3Mu,TTZ2E1Mu}/MHc{N}/*.root           copied (ParticleNet shared-scores dirs)
+#   anything else                                          symlink -> pnfs
 # and $SRS_MODULE_DIR/samples -> $SRS_SAMPLES_CACHE.
 #
 # Usage: ./scripts/stage_local_samples.sh            # stage (idempotent) + verify
@@ -43,21 +44,35 @@ XRD_HOST="${XROOTD_USER_BASE%%//store*}"
 XRD_PATH_BASE="/store${XROOTD_USER_BASE#*//store}/$SRS_MODULE_NAME/samples"
 CACHE="$SRS_SAMPLES_CACHE"
 SHARED_CATS=(SR1E2Mu SR3Mu_lowM SR3Mu_highM)
+PNET_CATS=(SR1E2Mu SR3Mu TTZ2E1Mu)
 
 for tool in xrdcp xrdfs xrdadler32; do
     command -v "$tool" > /dev/null || { echo "ERROR: $tool not found" >&2; exit 1; }
 done
 [[ -d "$SRC" ]] || { echo "ERROR: pnfs samples not found: $SRC" >&2; exit 1; }
 
-# Shared (copied) files: depth-1 .root files of the shared categories that
-# are not signal MC (MHc*.root).
+# Copied files: (a) depth-1 .root files of the shared categories that are
+# not signal MC (MHc*.root); (b) every file of the per-mHc ParticleNet
+# shared-scores dirs {era}/{SR1E2Mu,SR3Mu,TTZ2E1Mu}/MHc{N}/.
+is_pnet_dir() {  # $1 = category, $2 = entry name
+    [[ "$2" =~ ^MHc[0-9]+$ ]] || return 1
+    local c; for c in "${PNET_CATS[@]}"; do [[ "$1" == "$c" ]] && return 0; done
+    return 1
+}
 list_shared() {
-    local era cat
+    local era cat d
     for era in $(ls "$SRC"); do
         for cat in "${SHARED_CATS[@]}"; do
             [[ -d "$SRC/$era/$cat" ]] || continue
             find "$SRC/$era/$cat" -maxdepth 1 -type f -name '*.root' ! -name 'MHc*' \
                 -printf "$era/$cat/%f\n"
+        done
+        for cat in "${PNET_CATS[@]}"; do
+            [[ -d "$SRC/$era/$cat" ]] || continue
+            for d in $(ls "$SRC/$era/$cat"); do
+                is_pnet_dir "$cat" "$d" && [[ -d "$SRC/$era/$cat/$d" ]] || continue
+                find "$SRC/$era/$cat/$d" -mindepth 1 -maxdepth 1 -printf "$era/$cat/$d/%f\n"
+            done
         done
     done | sort
 }
@@ -113,6 +128,16 @@ if ! $VERIFY_ONLY; then
             for entry in $(ls "$src_cat"); do
                 if $is_shared && [[ -f "$src_cat/$entry" && "$entry" == *.root && "$entry" != MHc* ]]; then
                     continue   # copied below
+                fi
+                if is_pnet_dir "$cat" "$entry"; then
+                    # copied below into a real dir; drop an older dir symlink
+                    dst="$CACHE/$era/$cat/$entry"
+                    if [[ -L "$dst" ]]; then
+                        [[ "$(readlink "$dst")" == "$src_cat/$entry" ]] \
+                            || { echo "ERROR: unexpected symlink $dst" >&2; exit 1; }
+                        rm "$dst"
+                    fi
+                    continue
                 fi
                 link_entry "$era/$cat/$entry"
             done
