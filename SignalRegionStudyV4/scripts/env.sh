@@ -16,9 +16,13 @@ SRS_REPO_DIR="$(dirname "$SRS_MODULE_DIR")"
 : "${PNFS_USER_BASE:=/pnfs/knu.ac.kr/data/cms/store/user/choij}"
 : "${XROOTD_USER_BASE:=root://cluster142.knu.ac.kr//store/user/choij}"
 : "${SRS_CMSSW_REL:=CMSSW_14_1_0_pre4}"
+# Local (/d0) cache of the samples tree; see scripts/stage_local_samples.sh.
+# pnfs stays the source of truth: /d0 may be purged, so the cache is
+# rebuilt/verified by that script, never edited by hand.
+: "${SRS_SAMPLES_CACHE:=/d0/scratch/choij/SRSV4_samples_cache}"
 
 export SRS_MODULE_DIR SRS_MODULE_NAME SRS_REPO_DIR
-export PNFS_USER_BASE XROOTD_USER_BASE SRS_CMSSW_REL
+export PNFS_USER_BASE XROOTD_USER_BASE SRS_CMSSW_REL SRS_SAMPLES_CACHE
 
 # Source the CMSSW + Combine environment. Callers keep their own PATH /
 # PYTHONPATH / LD_LIBRARY_PATH exports on top of this.
