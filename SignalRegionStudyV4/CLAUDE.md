@@ -782,7 +782,12 @@ panels.
 - `configs/masspoints.json` — keys `baseline`, `particlenet`, `limits` only.
 - `configs/systematics.{era}.json` — verbatim from V3 (8 files). A
   base+override refactor is deferred: datacard bytes are frozen by the
-  reproduction contract.
+  reproduction contract. **Exception (2026-12-10):** Run2
+  `CMS_B2G25013_Norm_WZ_13TeV` is 1.12 (was V3's 1.075) and the Run2
+  SR3Mu conversion lnN follows the re-measured ConvSF; tag `PaperV9` is the
+  7.5% state. Only the paper figures and the limit JSONs were rerun —
+  GoF/impacts/significance/LEE/breakdown/PW/closure outputs still reflect
+  7.5%. See docs/REPRODUCTION.md "Run2 WZ normalization 12%".
 - `configs/samplegroups.json`, `configs/histkeys.json`, `configs/dagman.config`.
 
 ## Blinding

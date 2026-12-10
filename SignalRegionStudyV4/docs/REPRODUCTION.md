@@ -204,3 +204,39 @@ in the AN:
 
 The AN's Result.tex still quotes the pre-fix (halved) ranges; that edit
 and the figure rebuild happen in the AN session, not here.
+
+## Run2 WZ normalization 12% (2026-12-10)
+
+The Run2 WZ cross-section uncertainty went from 7.5% to 12%
+(`CMS_B2G25013_Norm_WZ_13TeV` 1.075 -> 1.12 in `configs/systematics.{2016preVFP,
+2016postVFP,2017,2018}.json`, `Common/Data/KFactors.json` Run2
+`WZTo3LNu_amcatnlo.xsecErr`). The value is datacard-only: the preprocessed
+samples carry `kFactor` alone, so nothing upstream of the templates moved.
+The ConvSF subtraction uses `xsecErr`, so ConvSF was re-measured (only Run2
+`prompt`/`total` moved; a gate with the old KFactors reproduced the committed
+ConvSF byte-for-byte) and the Run2 SR3Mu conversion lnN updated by
+`round(1 + total, 3)`: 2016preVFP 1.247, 2017 1.197, 2018 1.183.
+
+Previous state: git tag `PaperV9`, local snapshots in `BackUps/PaperV9/`.
+
+Rerun scope — **paper figures only**: interp-signal templates + asymptotic
+limits at all 2467 Baseline and 150 ParticleNet points (12 DAGs, exit 0),
+`collectLimits.py` both arms x BR/xsec x 3 channels (2467/2467, 150/150),
+score plots at the three showcase seeds, FitDiagnostics + postfit summary at
+mHc160 (Baseline then ParticleNet) and the ParticleNet MHc130 seeds, then every
+`plots/Paper/` figure (paper + `_preliminary`). NOT rerun, still 7.5%:
+GoF, impacts, significance/LEE, breakdown, PW limit panels, template closure,
+per-mHc `plots/{BR,xsec}` panels, `results/templates/` bundle.
+
+Effect, new/PaperV9 over the full grid (Combined): exp0 median 1.000, range
+0.990-1.016 (Baseline) / 1.000-1.013 (ParticleNet); obs 0.992-1.013. Largest
+single-channel shift +1.9% (Baseline SR1E2Mu exp0). Ratios below 1 are the
+`--rRelAcc 0.01` quantization, not physics.
+
+Figures were redrawn with the micromamba `Nano` env (ROOT 6.40.02, cmsstyle
+0.5.0); PaperV9 was ROOT 6.34.04 (retired miniconda). Ink extents agree to
+1-2 px at 60 dpi. The PaperV9 TriLepton `TTZ2E1Mu/ZCand_mass_preliminary.pdf`
+was stale (80-100 GeV zoom from older code); the new one has the paper
+panel's 60-120 GeV range. TriLepton paper panels are drawn with
+`--no-legends` (standalone legend panels), the preliminary ones with in-plot
+legends.
