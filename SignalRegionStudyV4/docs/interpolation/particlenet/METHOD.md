@@ -315,7 +315,8 @@ All numbers reproducible from the committed artifacts
   `CMS_eff_e_reco`, consistent with the Baseline arm's 3.5% precedent.
 - **GoF + impacts**: 330/330 nodes; 45 GoF sets and 15 filtered impact
   PDFs. 3/45 cells below p = 0.05 (chance expectation 2.3): MHc115_MA90
-  Combined 0.028, MHc160_MA85 Combined 0.022 / SR3Mu 0.004. The GoF is
+  Combined 0.026, MHc160_MA85 Combined 0.020 / SR3Mu 0.004 (Run2 WZ 12%
+  rerun, 2026-12-11, PaperV10; 0.028 / 0.022 / 0.004 at 7.5%). The GoF is
   background-only — the parametric signal never enters — and V3's
   mc-signal ParticleNet GoF at MHc160_MA85/SR3Mu was already low (0.072)
   under the old threshold: a data/background feature of that phase-space

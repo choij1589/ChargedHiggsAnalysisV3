@@ -8,8 +8,8 @@ and the decision gates between the stages. Deep dives live next door:
 - [UNCERTAINTY.md](UNCERTAINTY.md) — which nuisances are derived, by what
   rule, their current values, and the evidence behind the rule.
 
-`doThis.sh` at module root carries the same commands with inline warnings;
-this file is the reference, that one is the copy-paste surface.
+`./doThis.sh interpolation` runs this chain end to end (submit + wait per
+pass); this file is the reference for what each pass does and how to gate it.
 
 ## Production model (frozen 2026-08-12)
 
@@ -221,7 +221,7 @@ pdf containment ratio automatically (normalization reference = the
 member's OWN interp window).
 
 Layout: seeds at `templates/{seed}/Baseline/interp-signal/{era}/{channel}/`
-(where validation and future GoF/impact jobs run), members nested at
+(where validation, GoF/impacts and FitDiagnostics run), members nested at
 `.../points/{member}/`. Each point gets All × {SR1E2Mu, SR3Mu, Combined}
 merge → datacard → asymptotic; one full `validateRunPeriodTemplates` per
 group at the seed's All/Combined.
@@ -292,7 +292,7 @@ eps_seed(era, mA), a quadratic through the seed net's anchors
 (`configs/pnet_interpolation_uncertainties.json`). The template scan,
 GoF and impacts reuse THIS chain's drivers with `--method ParticleNet`
 (`interpTemplates.sh`, `interpGofImpacts.sh`); templates land under
-`templates/{seed}/ParticleNet/interp-signal/`. Runbook: doThis.sh Step 5.
+`templates/{seed}/ParticleNet/interp-signal/`. Runbook: `./doThis.sh templates` (ParticleNet half).
 
 ## Known input issues
 
