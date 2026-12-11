@@ -4,6 +4,10 @@ Where the observed limit departs most from the expected one over the
 interp-signal scan, and what the observed local significance is at those
 points. Measured 2026-08-18 on the frozen production scan (Baseline 2467
 points over 7 mHc, ParticleNet 150 points over 5 mHc; unblind, era `All`).
+Rerun 2026-12-11 with the Run2 WZ normalization at 12% (tag `PaperV10`;
+the 7.5% state is tag `PaperV9`); every number below is the 12% one. Over
+the 7851 (point, channel) fits the median |ΔZ| is 0.0005 and the p99 is
+0.017, so no conclusion here changed.
 
 Source of record: `results/json/significance.All.interp-signal.json`
 (git-tracked, written by `python/collectSignificance.py`). The limit
@@ -104,12 +108,12 @@ candidates cheaply.
 |---|---|---|---|---|---|
 | largest in any single channel | Baseline | `MHc145_MA17p7` | SR1E2Mu | **+3.75** | +3.02 at `MA17p5` |
 | largest deficit, any channel | Baseline | `MHc100_MA44p5` | SR1E2Mu | **−3.70** | −2.61 at `MHc160_MA39` |
-| largest Baseline Combined | Baseline | `MHc145_MA17p7` | Combined | **+2.93** | +2.41 at `MHc115_MA18` |
+| largest Baseline Combined | Baseline | `MHc145_MA17p7` | Combined | **+2.92** | +2.41 at `MHc115_MA18` |
 | largest deficit, Baseline Combined | Baseline | `MHc160_MA39p5` | Combined | **−2.85** | −2.33 at `MA39` |
 | largest in SR3Mu | Baseline | `MHc130_MA23p4` | SR3Mu | +2.78 | +2.70 at `MHc85_MA23p4` |
 | largest ParticleNet, any channel | ParticleNet | `MHc115_MA82p5` | SR3Mu | **+2.92** | +2.79 (Combined) |
 | largest ParticleNet Combined | ParticleNet | `MHc130_MA82p5` | Combined | +2.79 | +2.79 |
-| largest deficit, ParticleNet | ParticleNet | `MHc160_MA97p5` | Combined | −2.21 | −2.21 |
+| largest deficit, ParticleNet | ParticleNet | `MHc160_MA97p5` | Combined | −2.22 | −2.21 |
 
 Excesses and deficits moved by comparable amounts, which is the
 signature of a trials-dominated scan rather than of a signal: sampling a
@@ -134,28 +138,28 @@ different mA — they are not one effect seen three ways:
 
 The largest single-channel departure in the scan, and it is the same
 feature in every mHc column — not seven separate ones. Combined obs/exp
-runs 2.28–2.42 with the maximum at mA between 17.1 and 18.2 in all seven
+runs 2.28–2.40 with the maximum at mA between 17.1 and 18.2 in all seven
 studies.
 
 | point | Combined | SR1E2Mu | SR3Mu |
 |---|---|---|---|
-| `MHc145_MA17p5` | 2.14×, Z = +2.25 (p = 0.012) | 3.03×, **Z = +3.02** (p = 0.0013) | 0.82×, Z = −0.76 |
-| `MHc160_MA17p5` | 2.16×, Z = +2.23 (p = 0.013) | 2.96×, Z = +2.85 (p = 0.002) | 0.91×, Z = −0.44 |
-| `MHc115_MA18` | 2.40×, Z = +2.41 (p = 0.008) | 2.78×, Z = +2.61 (p = 0.005) | 1.41×, Z = +0.68 |
+| `MHc145_MA17p5` | 2.14×, Z = +2.24 (p = 0.012) | 3.03×, **Z = +3.02** (p = 0.0013) | 0.82×, Z = −0.76 |
+| `MHc160_MA17p5` | 2.16×, Z = +2.23 (p = 0.013) | 2.94×, Z = +2.85 (p = 0.002) | 0.91×, Z = −0.44 |
+| `MHc115_MA18` | 2.40×, Z = +2.40 (p = 0.008) | 2.78×, Z = +2.61 (p = 0.005) | 1.41×, Z = +0.68 |
 
 Saturated background-only GoF p-values at the same seeds:
 
 | seed | Combined | SR1E2Mu | SR3Mu |
 |---|---|---|---|
-| `MHc145_MA17p5` | 0.064 | **0.004** | 0.576 |
-| `MHc160_MA17p5` | 0.104 | **0.014** | 0.656 |
-| `MHc115_MA18` | 0.086 | 0.080 | 0.286 |
+| `MHc145_MA17p5` | 0.070 | **0.006** | 0.576 |
+| `MHc160_MA17p5` | 0.094 | **0.014** | 0.660 |
+| `MHc115_MA18` | 0.090 | 0.078 | 0.290 |
 
 **It is an eμμ effect.** SR3Mu is at or below zero at two of the three
 points, so the combination is *diluted* by the μμμ channel rather than
 reinforced — Combined (≈ +2.3) sits below SR1E2Mu (≈ +2.6 to +3.0). The
 GoF agrees and localizes it the same way: the background-only model
-describes the eμμ data poorly there (p = 0.004–0.014) while μμμ is
+describes the eμμ data poorly there (p = 0.006–0.014) while μμμ is
 unremarkable (p = 0.29–0.66).
 
 Band-pull windows with pull > +2 in Combined, per study — the feature is
@@ -195,7 +199,7 @@ A secondary, much weaker feature sits at mA ≈ 62–64 for mHc ≥ 100.
 |---|---|---|---|
 | obs/exp | 1.71× | 0.66× | 2.31× |
 | Z (local) | +1.64 (p = 0.050) | −1.20 | **+2.70** (p = 0.003) |
-| GoF (seed `MHc85_MA23p5`) | 0.248 | 0.486 | 0.168 |
+| GoF (seed `MHc85_MA23p5`) | 0.246 | 0.492 | 0.170 |
 
 The mirror image of the mA ≈ 18 feature: the excess is in μμμ and eμμ is
 *below* expectation, so the combination again lands well under the
@@ -210,7 +214,7 @@ background-only fit here is fine (GoF 0.17–0.49).
 |---|---|---|---|
 | obs/exp | 2.58× | 1.56× | 2.43× |
 | Z (local) | **+2.79** (p = 0.003) | +1.36 | +2.39 (p = 0.008) |
-| GoF (seed `MHc130_MA85`) | 0.428 | 0.460 | 0.334 |
+| GoF (seed `MHc130_MA85`) | 0.404 | 0.458 | 0.346 |
 
 The largest *Combined* excess of the study. It is the only feature where
 both channels contribute comparably (+2.39 and +1.36), so the combination
@@ -246,8 +250,8 @@ Neither point shows a modelling problem: GoF p = 0.404/0.580/0.240 at
 a downward fluctuation of the limit is not a failure of the
 background-only fit.
 
-The ParticleNet arm's deficit is `MHc160_MA97p5` — 0.52×, Z = −2.21
-(SR1E2Mu −1.82, SR3Mu −1.15; GoF 0.292/0.598/0.132 at seed
+The ParticleNet arm's deficit is `MHc160_MA97p5` — 0.52×, Z = −2.22
+(SR1E2Mu −1.83, SR3Mu −1.16; GoF 0.294/0.594/0.136 at seed
 `MHc160_MA95`). Like the arm's excess it sits at an **edge of the
 ParticleNet mA window**, this time the top one (97.5), 2.5 GeV above the
 highest anchor. Baseline at the same mass is 0.83× (pull −0.56), so here
@@ -283,7 +287,7 @@ as the null reference the extremes are read against:
 |---|---|---|---|---|
 | Baseline | `MHc70_MA15` | −0.40 | −0.20 | −0.39 |
 | Baseline | `MHc100_MA60` | −0.77 | −0.38 | −0.68 |
-| Baseline | `MHc130_MA90` | −1.11 | −0.31 | −1.20 |
+| Baseline | `MHc130_MA90` | −1.14 | −0.34 | −1.20 |
 | Baseline | `MHc160_MA155` | −1.50 | −1.27 | −0.80 |
 | ParticleNet | `MHc160_MA85` | +0.36 | +0.11 | +0.44 |
 | ParticleNet | `MHc130_MA90` | −0.57 | −0.12 | −0.66 |
@@ -302,7 +306,7 @@ so a trials correction is mandatory before any of them means anything.
 
 That correction is now done, asymptotically, and lives in
 **`docs/LEE.md`**. The headline: the largest local excess, +3.75 in eμμ
-at mA = 17.7, is **+2.09 global** (p = 0.018) over the mA scan of its own
+at mA = 17.7, is **+2.09 global** (p = 0.019) over the mA scan of its own
 mHc column and channel; the ParticleNet maximum, +2.92, is **+1.93
 global** over its own 15 GeV window. Trials factors are ≈200 for a
 Baseline column and ≈15 for a ParticleNet one.

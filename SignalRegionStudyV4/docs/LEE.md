@@ -125,14 +125,18 @@ ones.
 ## 4. Results
 
 Measured 2026-08-18 on the complete exact scan: 7851/7851 (point, channel)
-`Significance` fits, zero failures.
+`Significance` fits, zero failures. Rerun 2026-12-11 with the Run2 WZ
+normalization at 12% (tag `PaperV10`; 7.5% numbers in tag `PaperV9`): every
+number below is the 12% one. The grid moved by a median |ΔZ| of 0.0005
+(p99 0.017); the only qualitative change is ParticleNet Combined mHc 115,
+1.75σ → 1.90σ global, because its `N_0` ladder dropped from 2 to 1.
 
 | | arm | point | channel | Z local | p local | N_0 | trials factor | p global | **Z global** |
 |---|---|---|---|---|---|---|---|---|---|
-| largest excess | Baseline | `MHc145_MA17p7` | SR1E2Mu | **+3.75** | 8.8e-05 | 21 | 209 | 0.018 | **+2.09** |
-| largest excess | ParticleNet | `MHc115_MA82p5` | SR3Mu | **+2.92** | 1.7e-03 | 2 | 15 | 0.027 | **+1.93** |
-| largest in Combined | Baseline | `MHc145_MA17p7` | Combined | +2.93 | 1.7e-03 | 25 | 171 | 0.293 | +0.54 |
-| largest in Combined | ParticleNet | `MHc130_MA82p5` | Combined | +2.79 | 2.7e-03 | 2 | 13 | 0.034 | +1.82 |
+| largest excess | Baseline | `MHc145_MA17p7` | SR1E2Mu | **+3.75** | 8.9e-05 | 21 | 209 | 0.019 | **+2.09** |
+| largest excess | ParticleNet | `MHc115_MA82p5` | SR3Mu | **+2.92** | 1.8e-03 | 2 | 15 | 0.027 | **+1.93** |
+| largest in Combined | Baseline | `MHc145_MA17p7` | Combined | +2.92 | 1.7e-03 | 24 | 165 | 0.286 | +0.57 |
+| largest in Combined | ParticleNet | `MHc130_MA82p5` | Combined | +2.79 | 2.6e-03 | 2 | 13 | 0.034 | +1.82 |
 
 `Z global` carries a ±0.1–0.4 band from the `N_0` threshold ladder
 (`z_global_range` in the JSON; ±0.08 for the Baseline maximum, ±0.2 for the
@@ -147,7 +151,7 @@ points that were never fitted:
 |---|---|---|
 | largest excess | `MHc145_MA17p5` SR1E2Mu, +3.02 | `MHc145_MA17p7` SR1E2Mu, **+3.75** |
 | largest deficit | `MHc160_MA39` SR3Mu, −2.61 | `MHc100_MA44p5` SR1E2Mu, **−3.70** |
-| largest Combined excess | `MHc115_MA18`, +2.41 | `MHc145_MA17p7`, **+2.93** |
+| largest Combined excess | `MHc115_MA18`, +2.41 | `MHc145_MA17p7`, **+2.92** |
 | largest Combined deficit | `MHc160_MA39`, −2.33 | `MHc160_MA39p5`, **−2.85** |
 
 Both directions moved by a similar amount, which is what a trials-dominated
@@ -178,16 +182,16 @@ global p exceeds 0.5 there is nothing left to quote.
 
 | arm | mHc | mA* | Z local | p local | N_0 | trials | p global | equiv. global |
 |---|---|---|---|---|---|---|---|---|
-| Baseline | 70 | 17.2 | **+2.59** | 4.8e-03 | 15 | 84 | 0.407 | **0.23σ** |
-| Baseline | 85 | 17.7 | **+2.61** | 4.5e-03 | 17 | 96 | 0.434 | **0.17σ** |
-| Baseline | 100 | 17.7 | **+2.69** | 3.6e-03 | 19 | 113 | 0.408 | **0.23σ** |
-| Baseline | 115 | 17.7 | **+2.74** | 3.1e-03 | 20 | 125 | 0.380 | **0.31σ** |
-| Baseline | 130 | 17.7 | **+2.72** | 3.3e-03 | 22 | 129 | 0.421 | **0.20σ** |
-| Baseline | 145 | 17.7 | **+2.93** | 1.7e-03 | 25 | 171 | 0.293 | **0.54σ** |
-| Baseline | 160 | 17.7 | **+2.88** | 2.0e-03 | 25 | 163 | 0.325 | **0.45σ** |
+| Baseline | 70 | 17.2 | **+2.59** | 4.9e-03 | 15 | 84 | 0.409 | **0.23σ** |
+| Baseline | 85 | 17.7 | **+2.61** | 4.6e-03 | 17 | 95 | 0.436 | **0.16σ** |
+| Baseline | 100 | 17.7 | **+2.68** | 3.6e-03 | 19 | 113 | 0.411 | **0.23σ** |
+| Baseline | 115 | 17.7 | **+2.74** | 3.1e-03 | 20 | 124 | 0.383 | **0.30σ** |
+| Baseline | 130 | 17.7 | **+2.72** | 3.3e-03 | 23 | 133 | 0.439 | **0.15σ** |
+| Baseline | 145 | 17.7 | **+2.92** | 1.7e-03 | 24 | 165 | 0.286 | **0.57σ** |
+| Baseline | 160 | 17.7 | **+2.88** | 2.0e-03 | 25 | 162 | 0.327 | **0.45σ** |
 | ParticleNet | 100 | 82.5 | **+2.38** | 8.7e-03 | 1 | 8 | 0.069 | **1.48σ** |
-| ParticleNet | 115 | 82.5 | **+2.75** | 3.0e-03 | 2 | 13 | 0.040 | **1.75σ** |
-| ParticleNet | 130 | 82.5 | **+2.79** | 2.7e-03 | 2 | 13 | 0.034 | **1.82σ** |
+| ParticleNet | 115 | 82.5 | **+2.75** | 3.0e-03 | 1 | 10 | 0.029 | **1.90σ** |
+| ParticleNet | 130 | 82.5 | **+2.79** | 2.6e-03 | 2 | 13 | 0.034 | **1.82σ** |
 | ParticleNet | 145 | 82.5 | **+1.88** | 3.0e-02 | 1 | 7 | 0.201 | **0.84σ** |
 | ParticleNet | 160 | 82.5 | **+2.24** | 1.3e-02 | 2 | 11 | 0.138 | **1.09σ** |
 
@@ -196,29 +200,29 @@ global p exceeds 0.5 there is nothing left to quote.
 | arm | mHc | mA* | Z local | p local | N_0 | trials | p global | equiv. global |
 |---|---|---|---|---|---|---|---|---|
 | Baseline | 70 | 44.75 | **-2.23** | 1.3e-02 | 17 | 59 | 0.757 | **— (p > 0.5)** |
-| Baseline | 85 | 72 | **-2.42** | 7.7e-03 | 23 | 91 | 0.702 | **— (p > 0.5)** |
-| Baseline | 100 | 44.75 | **-2.33** | 1.0e-02 | 23 | 79 | 0.787 | **— (p > 0.5)** |
-| Baseline | 115 | 104 | **-2.58** | 4.9e-03 | 25 | 120 | 0.589 | **— (p > 0.5)** |
-| Baseline | 130 | 39.5 | **-2.52** | 5.9e-03 | 28 | 118 | 0.694 | **— (p > 0.5)** |
-| Baseline | 145 | 104 | **-2.60** | 4.7e-03 | 31 | 141 | 0.660 | **— (p > 0.5)** |
+| Baseline | 85 | 72 | **-2.42** | 7.8e-03 | 23 | 91 | 0.706 | **— (p > 0.5)** |
+| Baseline | 100 | 44.75 | **-2.33** | 9.9e-03 | 23 | 79 | 0.787 | **— (p > 0.5)** |
+| Baseline | 115 | 104 | **-2.59** | 4.8e-03 | 25 | 121 | 0.583 | **— (p > 0.5)** |
+| Baseline | 130 | 39.5 | **-2.52** | 5.9e-03 | 28 | 118 | 0.693 | **— (p > 0.5)** |
+| Baseline | 145 | 104 | **-2.60** | 4.6e-03 | 31 | 142 | 0.654 | **— (p > 0.5)** |
 | Baseline | 160 | 39.5 | **-2.85** | 2.2e-03 | 30 | 184 | 0.402 | **0.25σ** |
 | ParticleNet | 100 | 94.5 | **-1.02** | 1.5e-01 | 2 | 5 | 0.742 | **— (p > 0.5)** |
-| ParticleNet | 115 | 93.5 | **-0.79** | 2.1e-01 | 2 | 4 | 0.835 | **— (p > 0.5)** |
-| ParticleNet | 130 | 92.5 | **-0.90** | 1.8e-01 | 2 | 4 | 0.803 | **— (p > 0.5)** |
+| ParticleNet | 115 | 93.5 | **-0.79** | 2.1e-01 | 2 | 4 | 0.762 | **— (p > 0.5)** |
+| ParticleNet | 130 | 92.5 | **-0.91** | 1.8e-01 | 3 | 5 | 0.864 | **— (p > 0.5)** |
 | ParticleNet | 145 | 92.5 | **-1.28** | 1.0e-01 | 2 | 6 | 0.628 | **— (p > 0.5)** |
-| ParticleNet | 160 | 97.5 | **-2.21** | 1.3e-02 | 2 | 13 | 0.170 | **0.95σ** |
+| ParticleNet | 160 | 97.5 | **-2.22** | 1.3e-02 | 2 | 13 | 0.168 | **0.96σ** |
 
 Reading it:
 
 - **No Baseline Combined study survives its own trials factor.** The
   mA ≈ 17.7 excess is the maximum of every one of the seven columns at
-  +2.59 to +2.93 local, and every one lands at 0.2–0.5σ global
-  (p = 0.29–0.43). The trials factor is 84–184, tracking the scanned
+  +2.59 to +2.92 local, and every one lands at 0.15–0.57σ global
+  (p = 0.29–0.44). The trials factor is 84–184, tracking the scanned
   range: the widest column (mHc 160, mA 15–155) pays the most.
 - **The ParticleNet columns are the only ones with anything left**, and
   only because their window is 15 GeV wide instead of 50–140: trials
   factors of 7–13 against the Baseline's 84–184. mHc 130 at mA = 82.5 is
-  +2.79 local → **1.82σ global** (p = 0.034), mHc 115 → 1.75σ, mHc 100 →
+  +2.79 local → **1.82σ global** (p = 0.034), mHc 115 → 1.90σ, mHc 100 →
   1.48σ. The same mass in the Baseline arm is unremarkable, so this is a
   ParticleNet-selection feature, not a mass feature.
 - **Every Combined deficit is gone after trials.** The deepest, −2.85 at
@@ -232,10 +236,10 @@ The equivalent per-arm headline, taking the largest of each tail:
 
 | arm | tail | point | Z local | p global | equiv. global |
 |---|---|---|---|---|---|
-| Baseline | excess | mHc 145, mA 17.7 | +2.93 | 0.293 | 0.54σ |
+| Baseline | excess | mHc 145, mA 17.7 | +2.92 | 0.286 | 0.57σ |
 | Baseline | deficit | mHc 160, mA 39.5 | −2.85 | 0.402 | 0.25σ |
 | ParticleNet | excess | mHc 130, mA 82.5 | +2.79 | 0.034 | 1.82σ |
-| ParticleNet | deficit | mHc 160, mA 97.5 | −2.21 | 0.170 | 0.95σ |
+| ParticleNet | deficit | mHc 160, mA 97.5 | −2.22 | 0.168 | 0.96σ |
 
 Regenerate with `python3 python/estimateLEE.py --channels Combined`
 (writes `results/json/lee.All.interp-signal.Combined.json`; a restricted
@@ -247,46 +251,46 @@ run gets its own filename so it cannot truncate the full record).
 
 | channel | mHc | points | mA* | Z local | p local | N_0 | trials | p global | Z global |
 |---|---|---|---|---|---|---|---|---|---|
-| Combined | 70 | 281 | 17.2 | +2.59 | 4.8e-03 | 15 | 84 | 0.407 | **+0.23** [−0.38, +0.37] |
-| Combined | 85 | 311 | 17.7 | +2.61 | 4.5e-03 | 17 | 96 | 0.434 | **+0.17** [−0.06, +0.46] |
-| Combined | 100 | 341 | 17.7 | +2.69 | 3.6e-03 | 19 | 113 | 0.408 | **+0.23** [−0.13, +0.52] |
-| Combined | 115 | 361 | 17.7 | +2.74 | 3.1e-03 | 20 | 125 | 0.380 | **+0.31** [+0.00, +0.54] |
-| Combined | 130 | 376 | 17.7 | +2.72 | 3.3e-03 | 22 | 129 | 0.421 | **+0.20** [−0.25, +0.35] |
-| Combined | 145 | 391 | 17.7 | +2.93 | 1.7e-03 | 25 | 171 | 0.293 | **+0.54** [+0.42, +0.82] |
-| Combined | 160 | 406 | 17.7 | +2.88 | 2.0e-03 | 25 | 163 | 0.325 | **+0.45** [+0.32, +0.61] |
-| SR1E2Mu | 70 | 281 | 17.7 | +3.61 | 1.5e-04 | 14 | 131 | 0.020 | **+2.05** [+1.52, +2.09] |
-| SR1E2Mu | 85 | 311 | 17.7 | +3.61 | 1.5e-04 | 15 | 143 | 0.022 | **+2.02** [+1.62, +2.10] |
-| SR1E2Mu | 100 | 341 | 17.7 | +3.56 | 1.9e-04 | 16 | 151 | 0.028 | **+1.91** [+1.52, +1.94] |
+| Combined | 70 | 281 | 17.2 | +2.59 | 4.9e-03 | 15 | 84 | 0.409 | **+0.23** [−0.39, +0.37] |
+| Combined | 85 | 311 | 17.7 | +2.61 | 4.6e-03 | 17 | 95 | 0.436 | **+0.16** [−0.06, +0.46] |
+| Combined | 100 | 341 | 17.7 | +2.68 | 3.6e-03 | 19 | 113 | 0.411 | **+0.23** [−0.14, +0.51] |
+| Combined | 115 | 361 | 17.7 | +2.74 | 3.1e-03 | 20 | 124 | 0.383 | **+0.30** [−0.01, +0.53] |
+| Combined | 130 | 376 | 17.7 | +2.72 | 3.3e-03 | 23 | 133 | 0.439 | **+0.15** [−0.26, +0.34] |
+| Combined | 145 | 391 | 17.7 | +2.92 | 1.7e-03 | 24 | 165 | 0.286 | **+0.57** [+0.42, +0.82] |
+| Combined | 160 | 406 | 17.7 | +2.88 | 2.0e-03 | 25 | 162 | 0.327 | **+0.45** [+0.31, +0.60] |
+| SR1E2Mu | 70 | 281 | 17.7 | +3.61 | 1.6e-04 | 14 | 131 | 0.020 | **+2.05** [+1.52, +2.09] |
+| SR1E2Mu | 85 | 311 | 17.7 | +3.61 | 1.5e-04 | 15 | 143 | 0.022 | **+2.02** [+1.62, +2.09] |
+| SR1E2Mu | 100 | 341 | 17.7 | +3.56 | 1.9e-04 | 17 | 161 | 0.030 | **+1.88** [+1.52, +1.94] |
 | SR1E2Mu | 115 | 361 | 17.7 | +3.61 | 1.5e-04 | 17 | 163 | 0.025 | **+1.96** [+1.62, +2.02] |
-| SR1E2Mu | 130 | 376 | 17.7 | +3.60 | 1.6e-04 | 18 | 173 | 0.028 | **+1.92** [+1.59, +1.97] |
-| SR1E2Mu | 145 | 391 | 17.7 | +3.75 | 8.8e-05 | 21 | 209 | 0.018 | **+2.09** [+2.02, +2.18] |
-| SR1E2Mu | 160 | 406 | 17.7 | +3.56 | 1.8e-04 | 21 | 198 | 0.037 | **+1.79** [+1.53, +1.91] |
-| SR3Mu | 70 | 281 | 23.3 | +2.59 | 4.8e-03 | 15 | 85 | 0.404 | **+0.24** [−0.07, +0.59] |
-| SR3Mu | 85 | 311 | 23.3 | +2.75 | 3.0e-03 | 15 | 96 | 0.289 | **+0.56** [+0.37, +0.68] |
-| SR3Mu | 100 | 341 | 23.3 | +2.52 | 5.9e-03 | 20 | 96 | 0.566 | **−0.17** [−0.22, +0.61] |
-| SR3Mu | 115 | 361 | 23.4 | +2.58 | 4.9e-03 | 22 | 111 | 0.545 | **−0.11** [−0.16, +0.19] |
-| SR3Mu | 130 | 376 | 23.4 | +2.78 | 2.7e-03 | 22 | 137 | 0.374 | **+0.32** [+0.18, +0.46] |
-| SR3Mu | 145 | 391 | 23.4 | +2.26 | 1.2e-02 | 20 | 67 | 0.800 | **−0.84** [−1.15, −0.54] |
-| SR3Mu | 160 | 406 | 23.4 | +2.70 | 3.4e-03 | 20 | 117 | 0.403 | **+0.25** [−0.02, +0.60] |
+| SR1E2Mu | 130 | 376 | 17.7 | +3.60 | 1.6e-04 | 18 | 173 | 0.028 | **+1.91** [+1.59, +1.97] |
+| SR1E2Mu | 145 | 391 | 17.7 | +3.75 | 8.9e-05 | 21 | 209 | 0.019 | **+2.09** [+2.02, +2.18] |
+| SR1E2Mu | 160 | 406 | 17.7 | +3.56 | 1.9e-04 | 21 | 198 | 0.037 | **+1.79** [+1.53, +1.91] |
+| SR3Mu | 70 | 281 | 23.3 | +2.59 | 4.8e-03 | 15 | 86 | 0.409 | **+0.23** [−0.07, +0.59] |
+| SR3Mu | 85 | 311 | 23.3 | +2.75 | 3.0e-03 | 15 | 96 | 0.290 | **+0.55** [+0.37, +0.68] |
+| SR3Mu | 100 | 341 | 23.3 | +2.52 | 5.9e-03 | 20 | 96 | 0.567 | **−0.17** [−0.22, +0.61] |
+| SR3Mu | 115 | 361 | 23.4 | +2.58 | 4.9e-03 | 22 | 111 | 0.547 | **−0.12** [−0.16, +0.19] |
+| SR3Mu | 130 | 376 | 23.4 | +2.78 | 2.7e-03 | 22 | 137 | 0.375 | **+0.32** [+0.18, +0.45] |
+| SR3Mu | 145 | 391 | 23.4 | +2.26 | 1.2e-02 | 20 | 66 | 0.801 | **−0.85** [−1.15, −0.54] |
+| SR3Mu | 160 | 406 | 23.4 | +2.70 | 3.4e-03 | 20 | 118 | 0.406 | **+0.24** [−0.02, +0.60] |
 
 **ParticleNet**
 
 | channel | mHc | points | mA* | Z local | p local | N_0 | trials | p global | Z global |
 |---|---|---|---|---|---|---|---|---|---|
 | Combined | 100 | 26 | 82.5 | +2.38 | 8.7e-03 | 1 | 8 | 0.069 | **+1.48** [+1.45, +1.51] |
-| Combined | 115 | 31 | 82.5 | +2.75 | 3.0e-03 | 2 | 13 | 0.040 | **+1.75** [+1.67, +1.90] |
-| Combined | 130 | 31 | 82.5 | +2.79 | 2.7e-03 | 2 | 13 | 0.034 | **+1.82** [+1.72, +1.95] |
-| Combined | 145 | 31 | 82.5 | +1.88 | 3.0e-02 | 1 | 7 | 0.201 | **+0.84** [+0.62, +0.90] |
+| Combined | 115 | 31 | 82.5 | +2.75 | 3.0e-03 | 1 | 10 | 0.029 | **+1.90** [+1.75, +1.95] |
+| Combined | 130 | 31 | 82.5 | +2.79 | 2.6e-03 | 2 | 13 | 0.034 | **+1.82** [+1.72, +1.95] |
+| Combined | 145 | 31 | 82.5 | +1.88 | 3.0e-02 | 1 | 7 | 0.201 | **+0.84** [+0.62, +0.91] |
 | Combined | 160 | 31 | 82.5 | +2.24 | 1.3e-02 | 2 | 11 | 0.138 | **+1.09** [+0.66, +1.34] |
-| SR1E2Mu | 100 | 26 | 87 | +1.77 | 3.8e-02 | 2 | 10 | 0.379 | **+0.31** [−0.04, +0.78] |
+| SR1E2Mu | 100 | 26 | 87 | +1.77 | 3.8e-02 | 2 | 10 | 0.378 | **+0.31** [−0.04, +0.78] |
 | SR1E2Mu | 115 | 31 | 88 | +1.76 | 4.0e-02 | 1 | 7 | 0.287 | **+0.56** [−0.01, +0.76] |
 | SR1E2Mu | 130 | 31 | 82.5 | +1.36 | 8.7e-02 | 1 | 4 | 0.387 | **+0.29** [+0.29, +0.29] |
 | SR1E2Mu | 145 | 31 | 87.5 | +1.07 | 1.4e-01 | 1 | 4 | 0.548 | **−0.12** [−0.42, −0.03] |
-| SR1E2Mu | 160 | 31 | 90.5 | +1.54 | 6.1e-02 | 3 | 9 | 0.578 | **−0.20** [−0.34, +0.17] |
+| SR1E2Mu | 160 | 31 | 90.5 | +1.54 | 6.1e-02 | 3 | 9 | 0.579 | **−0.20** [−0.34, +0.17] |
 | SR3Mu | 100 | 26 | 82.5 | +2.30 | 1.1e-02 | 1 | 8 | 0.088 | **+1.35** [+1.17, +1.41] |
-| SR3Mu | 115 | 31 | 82.5 | +2.92 | 1.7e-03 | 2 | 15 | 0.027 | **+1.93** [+1.71, +2.11] |
+| SR3Mu | 115 | 31 | 82.5 | +2.92 | 1.8e-03 | 2 | 15 | 0.027 | **+1.93** [+1.70, +2.11] |
 | SR3Mu | 130 | 31 | 83 | +2.41 | 8.0e-03 | 2 | 16 | 0.125 | **+1.15** [+0.94, +1.54] |
-| SR3Mu | 145 | 31 | 82.5 | +1.58 | 5.7e-02 | 2 | 9 | 0.491 | **+0.02** [−0.03, +0.07] |
+| SR3Mu | 145 | 31 | 82.5 | +1.58 | 5.7e-02 | 2 | 9 | 0.491 | **+0.02** [−0.02, +0.07] |
 | SR3Mu | 160 | 31 | 82.5 | +2.29 | 1.1e-02 | 2 | 11 | 0.122 | **+1.17** [+0.99, +1.41] |
 
 `N_0` runs 14–25 per Baseline column and 1–3 per ParticleNet column, tracking
@@ -302,7 +306,7 @@ mHc = 145 GeV, mA = 17.7 GeV in the eμμ channel, with a local significance of
 3.75σ. Correcting for the look-elsewhere effect over the scanned mA range at
 that mHc and in that channel — from the upcrossing rate of the observed
 significance scan, following Gross and Vitells — gives a global p-value of
-0.018, i.e. a global significance of 2.09σ. The largest local excess of the
+0.019, i.e. a global significance of 2.09σ. The largest local excess of the
 ParticleNet arm, 2.92σ at mHc = 115 GeV, mA = 82.5 GeV in μμμ, corresponds to a
 global significance of 1.93σ over its own 15 GeV mA window. Neither correction
 accounts for the seven mHc columns, the three channels, or the two arms that

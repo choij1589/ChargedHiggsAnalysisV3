@@ -6,6 +6,7 @@ the entry point only picks which figures to make.
 
 ```bash
 python python/plotPaperMass.py                    # all 6 plots + both legend panels
+python python/plotPaperMass.py --no-legends       # the published paper set (2x2 layout, legends as panels)
 python python/plotPaperMass.py --plot sr1-pair    # one figure
 python python/plotPaperMass.py --plot legend      # the standalone legend panels only
 python python/plotPaperMass.py --dry-run          # print the output paths, render nothing

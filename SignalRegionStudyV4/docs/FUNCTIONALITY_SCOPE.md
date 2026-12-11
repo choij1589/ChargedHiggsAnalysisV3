@@ -19,8 +19,7 @@ are not part of any production workflow.
 - Run-period component binned templates with DCB signal fits and adaptive
   binning (`python/makeBinnedTemplates.py`)
 - Run-period template merging (`python/mergeRunPeriodTemplates.py`)
-- Template validation (`python/checkTemplates.py`,
-  `python/validateRunPeriodTemplates.py`)
+- Template validation (`python/validateRunPeriodTemplates.py`)
 - Multi-category datacards (`python/printDatacard.py`)
 - Asymptotic limits (`scripts/runAsymptotic.sh`)
 - FitDiagnostics, postfit mass plots, nuisance pulls
@@ -81,14 +80,28 @@ are not part of any production workflow.
   at the 78 Baseline / 17 ParticleNet mass points that have MC, with the
   full `CMS_interp_*` up/down band drawn separately from the MC
   statistical error. Promoted to `plots/closure/`
-- Paper figures, ported from V3 2026-08-18 (`python/plotPaperLRModified.py`
-  — SR and TTZ CR LR_modified panels plus the standalone legend;
-  `python/plotPaperTemplates.py` — prefit/B-only/S+B mass templates per
-  Run-period category; `python/plotPaperPostfitSummary.py` — b-only mA
-  summary in the three paper mA regions). Wording, colours and legend
-  machinery are defined once in `plotPaperLRModified.py` and imported by
-  the other two, so the figure sets cannot drift apart. Output:
-  `plots/Paper/`
+- Paper figures, ported from V3 2026-08-18, each in a paper and a
+  `--preliminary` version (`python/plotPaperLRModified.py` — SR
+  LR_modified panels at the three showcase points plus the standalone
+  legend; `python/plotPaperTemplates.py` — prefit/B-only/S+B mass templates
+  per Run-period category; `python/plotPaperPostfitSummary.py` — ONE
+  stitched b-only spectrum over the whole mA reach at mHc160;
+  `python/plotPaperLimit.py --combine-mhc` — the combined-mHc limit grid,
+  BR and xsec). Wording, colours and legend machinery are defined once in
+  `plotPaperLRModified.py` and imported by the others, so the figure sets
+  cannot drift apart. Output: `plots/Paper/`
+- Thesis (private-work) figures, label "Private work (CMS data)", output
+  `plots/PW/`: per-mHc limit panels (`plotPaperLimit.py --private-work`),
+  LR_modified SR + TTZ CR at the paper points and all 15 nets
+  (`plotPaperLRModified.py --private-work [--masspoint pnet-seeds]`),
+  postfit summaries (`plotPostfitSummary.py --private-work`), pre-fit
+  template panels (`plotPostfitMass.py --private-work`), the local
+  significance and LEE scans (`plotLEE.py --private-work[-an]`)
+- The runnable chain: `doThis.sh <step>` submits each step's DAGs and
+  waits for them; collect/plot steps run as one condor job each through
+  `scripts/run_python_wrapper.sh`
+- Local `/d0` cache of the shared samples (`scripts/stage_local_samples.sh`;
+  pnfs stays the source of truth, see `docs/SAMPLES.md`)
 - Reproduction comparison against V3 (`python/compareToV3.py`,
   `scripts/compare_wrapper.sh`), and the V3 limit overlay on the Combined
   per-mHc limit panels (`python/plotLimitsCompareV3.py`)
@@ -109,7 +122,7 @@ and docs make no reference to them:
 - Cut-and-count (CnC) datacards
 - PTOptimized method
 - Interpolated signal templates (V3-style double-Gaussian central-only;
-  superseded by the planned V4 interpolation work)
+  superseded by V4's parametric interp-signal chain)
 - Partial-unblind blinding mode, `uniform` binning, `preserve_shape`
   nuisance handling
 - Template/datacard transfer helpers (rsync, copyDatacards)
@@ -124,8 +137,10 @@ and docs make no reference to them:
   (per-masspoint scores, NoHistMode skims, TTZ2E1Mu).
   `highM` ⇔ `mHc >= 100 && mA >= 60` (the SR3Mu pairing rule).
 
-- Template layout: `templates/{masspoint}/{method}/{era}/{channel}/` —
-  mass point first, no binning-suffix level.
+- Template layout: `templates/{masspoint}/{method}/{source}/{era}/{channel}/`
+  with `source` = `mc-signal` | `interp-signal` — mass point first, no
+  binning-suffix level. interp-signal group members nest under their seed
+  at `.../points/{member}`.
 - The only binning scheme is `extended` (adaptive, 15 to 5 core bins driven
   by the DCB fit resolution); it needs no name in the path.
 - Unblind (real data) is the default. A blinded (Asimov) run writes

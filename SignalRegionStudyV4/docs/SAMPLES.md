@@ -42,7 +42,10 @@ always store `mass1`. Defined in `srspaths.pairing_variant()` (paths),
 samples/{era}/SR1E2Mu/            shared: bkg + nonprompt + data + ALL signals
 samples/{era}/SR3Mu_lowM/         shared, low-pairing variant  + ALL signals
 samples/{era}/SR3Mu_highM/        shared, high-pairing variant + ALL signals
-samples/{era}/{channel}/{mp}/     ParticleNet per-masspoint (incl. TTZ2E1Mu)
+samples/{era}/{channel}/{mp}/     ParticleNet per-masspoint (incl. TTZ2E1Mu; mc-signal chain)
+samples/{era}/{channel}/MHc{X}/   ParticleNet per-mHc shared-scores dirs (interp arm):
+                                  every trained mA of the mHc, ONE shared background
+                                  set, every net's score branches (incl. TTZ2E1Mu)
 ```
 
 - Backgrounds, nonprompt and data are **mass-independent** given the
@@ -99,6 +102,7 @@ contract): `((weight * scale) [/ 3.0 signal] [* convSF conversion]) * kfactor`.
 | `--shared-backgrounds [--pairing lowM\|highM]` | standard skims | shared dir: backgrounds, nonprompt, data |
 | `--shared-signal --masspoint MP` | standard skims | `{MP}.root` into the shared dir(s); SR3Mu writes both variants |
 | `--masspoint MP` (default; ParticleNet-trained only) | `_MHc{X}_NoHistMode` skims | full per-masspoint dir with scores |
+| `--shared-scores --mhc MHcX` | `_MHc{X}_NoHistMode` skims | per-mHc shared-scores dir, full systematics (`--central-only` is study-only and marks its output `CENTRAL_ONLY`) |
 
 Implementation: RDataFrame `Define` + `Snapshot` (vectorized). Zero-entry
 input trees get an explicit schema-only TTree (RDF Snapshot would write a
@@ -110,7 +114,12 @@ branchless tree that downstream readers cannot Filter on).
 ./automize/preprocess.sh                      # backgrounds + all mass points
 ./automize/preprocess.sh --backgrounds-only   # 24 shared-background nodes only
 ./automize/preprocess.sh --masspoint MP --skip-backgrounds   # one point's signals
+./automize/preprocess.sh --skip-particlenet   # shared backgrounds + shared signals only
+./automize/preprocess.sh --pnet-scores        # ONLY the per-mHc shared-scores DAG (120 jobs)
 ```
+
+`./doThis.sh preprocess` runs the production pair (`--skip-particlenet`,
+then `--pnet-scores`).
 
 - Shared-background DAG: 8 eras × {SR1E2Mu, SR3Mu:lowM, SR3Mu:highM} =
   24 nodes, run once for the whole analysis.
@@ -122,6 +131,32 @@ branchless tree that downstream readers cannot Filter on).
 
 ## Integrity
 
-Per the pnfs silent-loss history: after any (re)production, verify by
-opening every file — `compareToV3.py --stage samples` does this (per-tree
-entry counts and branch sets for every tree of every file).
+Per the pnfs silent-loss history: after any (re)production, open every
+file before any fit runs. The production gate is
+`python/verifyInterpSamples.py` (`--all --mhc N` for the shared signals,
+`--pnet --mhc N` for the shared-scores dirs, which also fails on
+`CENTRAL_ONLY` markers); `./doThis.sh verify` runs all twelve on condor.
+`compareToV3.py --stage samples` (per-tree entry counts and branch sets)
+is the V3 reproduction comparator, not a production gate.
+
+## Local Cache (`/d0`)
+
+Template jobs read `samples/` in place, and over the pnfs NFS door every
+systematic tree opens its own handle on the same file; under campaign
+load those small random reads stall (measured 2026-12-09: ~20 kB/s).
+`scripts/stage_local_samples.sh` therefore keeps a local copy at
+`$SRS_SAMPLES_CACHE` (`scripts/env.sh`, `/d0/scratch/choij/SRSV4_samples_cache`)
+and points `samples` at it:
+
+- copied (adler32-checked): the shared backgrounds/nonprompt/data of every
+  era and shared dir (~12 GB) and the per-mHc ParticleNet shared-scores
+  dirs (~350 GB) — what every seed job reads;
+- symlinked back to pnfs: everything else (signals, per-masspoint dirs).
+
+pnfs stays the source of truth and `/d0` may be purged at any time: run
+`./scripts/stage_local_samples.sh --verify` (`./doThis.sh stage`) before
+every campaign and rerun the script without `--verify` to rebuild. A
+purged file surfaces as `FileNotFoundError` in the job, never silently.
+Verification compares every copy's size and adler32 against dCache, so
+after a new preprocessing production `--verify` fails on the stale copies
+and a plain rerun recopies exactly those.

@@ -43,7 +43,9 @@ samples/{era}/SR3Mu_{lowM,highM}/            shared bkg/nonprompt/data + ALL sig
                                              pairing variants (interpolation needs both)
 samples/{era}/{channel}/{masspoint}/         ParticleNet per-masspoint dirs (scores +
                                              NoHistMode skims; incl. TTZ2E1Mu)
-templates/{masspoint}/{method}/{era}/{channel}/
+samples/{era}/{channel}/MHc{X}/              ParticleNet per-mHc shared-scores dirs (interp arm)
+templates/{masspoint}/{method}/{source}/{era}/{channel}/   source = mc-signal | interp-signal;
+                                             interp members nest at .../points/{member}
 results/json/{BR,xsec}/{era}/limits.{era}[.{channel}].Asymptotic.{method}.json
 plots/                                       every plot (not under results/): {BR,xsec}/ limits,
                                              Paper/ paper + preliminary, PW/ thesis,
@@ -379,6 +381,15 @@ JSON into the other — and lands in `results/{json,plots}/{BR,xsec}/`.
 
 ## Batch Workflow (condor)
 
+The production chain is runnable end to end with `./doThis.sh <step>`
+(`./doThis.sh list`; `campaign` = every step from `stage` to `bundle`).
+Each step submits its DAGs and blocks until they exit (nonzero exit fails
+the step); collect/plot steps run as ONE condor job each through
+`scripts/run_python_wrapper.sh` (CMSSW by default, `SRS_PLOT_ENV=<conda
+prefix>` to draw with another ROOT, e.g. the Nano env the committed
+figures use). `interpolation` rebuilds the frozen model and is not part of
+`campaign`.
+
 ```bash
 # Full chain for one method (per-masspoint DAGs; {Run2,Run3,All} x {SR1E2Mu,SR3Mu,Combined}):
 ./automize/makeBinnedTemplates.sh --mode all --method Baseline    --fitdiag --pull-fit both
@@ -429,7 +440,7 @@ python3 python/plotPaperLimit.py --era All --combine-mhc --mode BR --preliminary
 python3 python/plotPaperLimit.py --era All --combine-mhc --mode xsec --preliminary
 # Thesis-only per-mHc limit panels ("Private work (CMS data)", cmsstyle iPos=11),
 # Baseline mHc70-160 / ParticleNet mHc100-160, BR and xsec
-# -> plots/PW/Limits/{BR,xsec}/All/limit.All.{method}.MHc{X}.pdf (doThis.sh 6f)
+# -> plots/PW/Limits/{BR,xsec}/All/limit.All.{method}.MHc{X}.pdf (doThis.sh limits)
 python3 python/plotPaperLimit.py --era All --method Baseline --mhc 70 --mode BR --private-work
 ```
 
@@ -782,7 +793,12 @@ panels.
 - `configs/masspoints.json` — keys `baseline`, `particlenet`, `limits` only.
 - `configs/systematics.{era}.json` — verbatim from V3 (8 files). A
   base+override refactor is deferred: datacard bytes are frozen by the
-  reproduction contract.
+  reproduction contract. **Exception (2026-12-10):** Run2
+  `CMS_B2G25013_Norm_WZ_13TeV` is 1.12 (was V3's 1.075) and the Run2
+  SR3Mu conversion lnN follows the re-measured ConvSF. Tag `PaperV9` is the
+  7.5% state; tag `PaperV10` is the full 12% rerun (every WZ/ConvSF-dependent
+  output, the AN-only SignalOpimize loose-b-jet plots excepted). See
+  docs/REPRODUCTION.md "Run2 WZ normalization 12%".
 - `configs/samplegroups.json`, `configs/histkeys.json`, `configs/dagman.config`.
 
 ## Blinding
@@ -940,7 +956,7 @@ no scale family (the shift is refit statistics, already carried by
 autoMCStats), and `eff` covers the eps interpolation ALONE, since the
 Baseline `CMS_interp_norm` already covers the yield model.
 
-The production chain (doThis.sh Step 5; frozen artifacts in
+The production chain (doThis.sh `interpolation`/`templates`/`gof` steps; frozen artifacts in
 `fits/pnet/MHc{X}/{threshold_wp,eps_model}.json`, closures in
 `closure/pnet/`, nuisances in
 `configs/pnet_interpolation_uncertainties.json`):

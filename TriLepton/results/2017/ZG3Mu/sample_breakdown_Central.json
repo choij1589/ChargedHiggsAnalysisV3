@@ -55,15 +55,6 @@
       "syst_error": 8.785216186195612,
       "total_error": 10.126190338512947
     },
-    "nonprompt_DoubleMuon_B": {
-      "events": 16.019487410783768,
-      "stat_error": 2.991834755738427,
-      "systematics": {
-        "nonprompt_rate": 4.004871852695942
-      },
-      "syst_error": 4.004871852695942,
-      "total_error": 4.999007277666301
-    },
     "nonprompt_DoubleMuon_E": {
       "events": 38.02408608794212,
       "stat_error": 5.031271201303095,
@@ -91,6 +82,15 @@
       "syst_error": 3.8541890121996403,
       "total_error": 4.822370106546809
     },
+    "nonprompt_DoubleMuon_B": {
+      "events": 16.019487410783768,
+      "stat_error": 2.991834755738427,
+      "systematics": {
+        "nonprompt_rate": 4.004871852695942
+      },
+      "syst_error": 4.004871852695942,
+      "total_error": 4.999007277666301
+    },
     "WWG": {
       "events": 0.017587977461516857,
       "stat_error": 0.012452577857010084,
@@ -110,10 +110,10 @@
         "BtagSF_HFuncorr": 0.0,
         "BtagSF_LFcorr": 1.2218952178955078e-05,
         "BtagSF_LFuncorr": 8.774921298027039e-06,
-        "conv_rate": 0.0034469972597435117
+        "conv_rate": 0.0034593616146594286
       },
-      "syst_error": 0.02211200800958715,
-      "total_error": 0.025377304693385862
+      "syst_error": 0.02211393883704,
+      "total_error": 0.0253789870990401
     },
     "DYJets": {
       "events": 286.1416507959366,
@@ -134,34 +134,34 @@
         "BtagSF_HFuncorr": 0.12560367584228516,
         "BtagSF_LFcorr": 0.14063262939453125,
         "BtagSF_LFuncorr": 0.10114097595214844,
-        "conv_rate": 56.07975769042969
+        "conv_rate": 56.28091424703598
       },
-      "syst_error": 57.56028770119281,
-      "total_error": 63.454613985373435
+      "syst_error": 57.75628802224913,
+      "total_error": 63.632461227722914
     },
-    "TTWToLNu": {
-      "events": 0.040939171449281275,
-      "stat_error": 0.011679046661039808,
+    "tZq": {
+      "events": 0.06335983925964683,
+      "stat_error": 0.014618782996579706,
       "systematics": {
-        "L1Prefire": 0.00021709059365093708,
-        "PileupReweight": 0.0014739818288944662,
-        "PileupJetIDSF": 7.280358113348484e-05,
-        "MuonIDSF": 0.00030417321249842644,
-        "DblMuTrigSF": 3.420095890760422e-05,
-        "JetEn": 0.010599176166579127,
-        "JetRes": 0.005585038801655173,
-        "MuonEn": 0.00269177567679435,
+        "L1Prefire": 0.000773457926698029,
+        "PileupReweight": 0.004523512092418969,
+        "PileupJetIDSF": 0.0001150728203356266,
+        "MuonIDSF": 0.0004969032015651464,
+        "DblMuTrigSF": 5.214405246078968e-05,
+        "JetEn": 0.007116209715604782,
+        "JetRes": 0.0027719958452507854,
+        "MuonEn": 0.003325083991512656,
         "ElectronEn": 0.0,
         "ElectronRes": 0.0,
-        "UnclusteredEn": 0.008087789174169302,
-        "BtagSF_HFcorr": 0.003585418569855392,
-        "BtagSF_HFuncorr": 0.0016321599250659347,
-        "BtagSF_LFcorr": 3.8601807318627834e-05,
-        "BtagSF_LFuncorr": 2.680812031030655e-05,
-        "xsec_TTWToLNu": 0.004912700562272221
+        "UnclusteredEn": 0.0033138004364445806,
+        "BtagSF_HFcorr": 0.002345071639865637,
+        "BtagSF_HFuncorr": 0.0008845233824104071,
+        "BtagSF_LFcorr": 6.82146055623889e-05,
+        "BtagSF_LFuncorr": 4.684051964432001e-05,
+        "xsec_tZq": 0.002217594402281975
       },
-      "syst_error": 0.01606760510921254,
-      "total_error": 0.019863737434237746
+      "syst_error": 0.010625038622901694,
+      "total_error": 0.018072085160247577
     },
     "TTZToLLNuNu": {
       "events": 0.04466629530361388,
@@ -211,29 +211,29 @@
       "syst_error": 0.013642359377344232,
       "total_error": 0.015138247946242092
     },
-    "tZq": {
-      "events": 0.06335983925964683,
-      "stat_error": 0.014618782996579706,
+    "TTWToLNu": {
+      "events": 0.040939171449281275,
+      "stat_error": 0.011679046661039808,
       "systematics": {
-        "L1Prefire": 0.000773457926698029,
-        "PileupReweight": 0.004523512092418969,
-        "PileupJetIDSF": 0.0001150728203356266,
-        "MuonIDSF": 0.0004969032015651464,
-        "DblMuTrigSF": 5.214405246078968e-05,
-        "JetEn": 0.007116209715604782,
-        "JetRes": 0.0027719958452507854,
-        "MuonEn": 0.003325083991512656,
+        "L1Prefire": 0.00021709059365093708,
+        "PileupReweight": 0.0014739818288944662,
+        "PileupJetIDSF": 7.280358113348484e-05,
+        "MuonIDSF": 0.00030417321249842644,
+        "DblMuTrigSF": 3.420095890760422e-05,
+        "JetEn": 0.010599176166579127,
+        "JetRes": 0.005585038801655173,
+        "MuonEn": 0.00269177567679435,
         "ElectronEn": 0.0,
         "ElectronRes": 0.0,
-        "UnclusteredEn": 0.0033138004364445806,
-        "BtagSF_HFcorr": 0.002345071639865637,
-        "BtagSF_HFuncorr": 0.0008845233824104071,
-        "BtagSF_LFcorr": 6.82146055623889e-05,
-        "BtagSF_LFuncorr": 4.684051964432001e-05,
-        "xsec_tZq": 0.002217594402281975
+        "UnclusteredEn": 0.008087789174169302,
+        "BtagSF_HFcorr": 0.003585418569855392,
+        "BtagSF_HFuncorr": 0.0016321599250659347,
+        "BtagSF_LFcorr": 3.8601807318627834e-05,
+        "BtagSF_LFuncorr": 2.680812031030655e-05,
+        "xsec_TTWToLNu": 0.004912700562272221
       },
-      "syst_error": 0.010625038622901694,
-      "total_error": 0.018072085160247577
+      "syst_error": 0.01606760510921254,
+      "total_error": 0.019863737434237746
     },
     "WZTo3LNu_amcatnlo": {
       "events": 17.570554316043854,
@@ -254,10 +254,10 @@
         "BtagSF_HFuncorr": 0.012009620666503906,
         "BtagSF_LFcorr": 0.013696253299713135,
         "BtagSF_LFuncorr": 0.009721040725708008,
-        "xsec_WZTo3LNu_amcatnlo": 1.3177915755659342
+        "xsec_WZTo3LNu_amcatnlo": 2.1084665171802044
       },
-      "syst_error": 3.295250275685229,
-      "total_error": 3.432599565160833
+      "syst_error": 3.683440076455846,
+      "total_error": 3.8068091877817847
     },
     "ZZTo4L_powheg": {
       "events": 196.52901232242584,
@@ -282,30 +282,6 @@
       },
       "syst_error": 14.645994048532863,
       "total_error": 14.649954593726562
-    },
-    "ggHToZZTo4L": {
-      "events": 1.6209086142480373,
-      "stat_error": 0.03219064718314178,
-      "systematics": {
-        "L1Prefire": 0.005129586905241013,
-        "PileupReweight": 0.028860829770565033,
-        "PileupJetIDSF": 0.0025666989386081696,
-        "MuonIDSF": 0.015000225976109505,
-        "DblMuTrigSF": 0.0016296282410621643,
-        "JetEn": 0.056185923516750336,
-        "JetRes": 0.05193653702735901,
-        "MuonEn": 0.0116950124502182,
-        "ElectronEn": 0.0,
-        "ElectronRes": 0.0,
-        "UnclusteredEn": 0.03949318639934063,
-        "BtagSF_HFcorr": 0.0007835403084754944,
-        "BtagSF_HFuncorr": 0.0004808753728866577,
-        "BtagSF_LFcorr": 0.0016843322664499283,
-        "BtagSF_LFuncorr": 0.001215137541294098,
-        "others_xsec": 0.8104543071240187
-      },
-      "syst_error": 0.8157730077556455,
-      "total_error": 0.8164078869956868
     },
     "VBFHToZZTo4L": {
       "events": 0.10446690116077662,
@@ -355,54 +331,6 @@
       "syst_error": 0.002269179731997948,
       "total_error": 0.002500640655749627
     },
-    "ZZZ": {
-      "events": 0.0013821502943756059,
-      "stat_error": 0.0003163306726348181,
-      "systematics": {
-        "L1Prefire": 3.969602403230965e-06,
-        "PileupReweight": 1.773965050233528e-05,
-        "PileupJetIDSF": 3.950524842366576e-06,
-        "MuonIDSF": 1.271154178539291e-05,
-        "DblMuTrigSF": 1.292748493142426e-06,
-        "JetEn": 6.784229481127113e-05,
-        "JetRes": 5.62937420909293e-05,
-        "MuonEn": 1.4551915228366852e-11,
-        "ElectronEn": 0.0,
-        "ElectronRes": 0.0,
-        "UnclusteredEn": 0.00014664184709545225,
-        "BtagSF_HFcorr": 1.7800761270336807e-05,
-        "BtagSF_HFuncorr": 8.506060112267733e-06,
-        "BtagSF_LFcorr": 2.923021384049207e-06,
-        "BtagSF_LFuncorr": 2.0289080566726625e-06,
-        "others_xsec": 0.0006910751471878029
-      },
-      "syst_error": 0.0007125808357718886,
-      "total_error": 0.0007796387252817549
-    },
-    "WWW": {
-      "events": 0.049533094686921686,
-      "stat_error": 0.0072370789949165095,
-      "systematics": {
-        "L1Prefire": 0.00012182944919914007,
-        "PileupReweight": 0.0004783037584275007,
-        "PileupJetIDSF": 8.22083093225956e-05,
-        "MuonIDSF": 0.00043851707596331835,
-        "DblMuTrigSF": 4.710222128778696e-05,
-        "JetEn": 0.009411205304786563,
-        "JetRes": 0.003039187693502754,
-        "MuonEn": 0.0009057982242666185,
-        "ElectronEn": 0.0,
-        "ElectronRes": 0.0,
-        "UnclusteredEn": 0.0040455718408338726,
-        "BtagSF_HFcorr": 6.430782377719879e-07,
-        "BtagSF_HFuncorr": 2.3213215172290802e-07,
-        "BtagSF_LFcorr": 5.493487697094679e-05,
-        "BtagSF_LFuncorr": 3.9890524931252e-05,
-        "others_xsec": 0.024766547343460843
-      },
-      "syst_error": 0.02699677641676733,
-      "total_error": 0.027949977625672376
-    },
     "WWZ": {
       "events": 0.04069322720170021,
       "stat_error": 0.04069322720170021,
@@ -450,53 +378,29 @@
       "syst_error": 0.0034791419530402117,
       "total_error": 0.0038317674766021174
     },
-    "tWZ_tlepWlep": {
-      "events": 0.0016706262358638924,
-      "stat_error": 0.0002684541019081754,
+    "ggHToZZTo4L": {
+      "events": 1.6209086142480373,
+      "stat_error": 0.03219064718314178,
       "systematics": {
-        "L1Prefire": 1.0371122698416002e-05,
-        "PileupReweight": 1.3015371223445982e-05,
-        "PileupJetIDSF": 2.708800820983015e-06,
-        "MuonIDSF": 1.494515163358301e-05,
-        "DblMuTrigSF": 1.9415565475355834e-06,
-        "JetEn": 0.0002788721540127881,
-        "JetRes": 0.00017676950665190816,
-        "MuonEn": 5.844027873536106e-05,
+        "L1Prefire": 0.005129586905241013,
+        "PileupReweight": 0.028860829770565033,
+        "PileupJetIDSF": 0.0025666989386081696,
+        "MuonIDSF": 0.015000225976109505,
+        "DblMuTrigSF": 0.0016296282410621643,
+        "JetEn": 0.056185923516750336,
+        "JetRes": 0.05193653702735901,
+        "MuonEn": 0.0116950124502182,
         "ElectronEn": 0.0,
         "ElectronRes": 0.0,
-        "UnclusteredEn": 1.7880207451526076e-05,
-        "BtagSF_HFcorr": 8.92923490027897e-05,
-        "BtagSF_HFuncorr": 3.732993718585931e-05,
-        "BtagSF_LFcorr": 1.0905750968959183e-06,
-        "BtagSF_LFuncorr": 7.492071745218709e-07,
-        "others_xsec": 0.0008353131179319462
+        "UnclusteredEn": 0.03949318639934063,
+        "BtagSF_HFcorr": 0.0007835403084754944,
+        "BtagSF_HFuncorr": 0.0004808753728866577,
+        "BtagSF_LFcorr": 0.0016843322664499283,
+        "BtagSF_LFuncorr": 0.001215137541294098,
+        "others_xsec": 0.8104543071240187
       },
-      "syst_error": 0.0009057482724760788,
-      "total_error": 0.0009446944151019028
-    },
-    "tWZ_thadWlep": {
-      "events": 0.0016046236396505265,
-      "stat_error": 0.0002280270984224752,
-      "systematics": {
-        "L1Prefire": 1.1455966159701347e-05,
-        "PileupReweight": 9.188377589453012e-06,
-        "PileupJetIDSF": 4.732717570732348e-06,
-        "MuonIDSF": 1.3388769730227068e-05,
-        "DblMuTrigSF": 1.4295237633632496e-06,
-        "JetEn": 0.0003034255023521837,
-        "JetRes": 3.784642285609152e-05,
-        "MuonEn": 2.7438889446784742e-05,
-        "ElectronEn": 0.0,
-        "ElectronRes": 0.0,
-        "UnclusteredEn": 3.184681372658815e-05,
-        "BtagSF_HFcorr": 7.943488526507281e-05,
-        "BtagSF_HFuncorr": 3.7113786675035954e-05,
-        "BtagSF_LFcorr": 4.594119673129171e-06,
-        "BtagSF_LFuncorr": 3.1624203984392807e-06,
-        "others_xsec": 0.0008023118198252632
-      },
-      "syst_error": 0.0008643544200034245,
-      "total_error": 0.0008939266865881282
+      "syst_error": 0.8157730077556455,
+      "total_error": 0.8164078869956868
     },
     "tHq": {
       "events": 0.03177638311171904,
@@ -545,17 +449,113 @@
       },
       "syst_error": 0.0006535615235866345,
       "total_error": 0.0007017872431309991
+    },
+    "tWZ_tlepWlep": {
+      "events": 0.0016706262358638924,
+      "stat_error": 0.0002684541019081754,
+      "systematics": {
+        "L1Prefire": 1.0371122698416002e-05,
+        "PileupReweight": 1.3015371223445982e-05,
+        "PileupJetIDSF": 2.708800820983015e-06,
+        "MuonIDSF": 1.494515163358301e-05,
+        "DblMuTrigSF": 1.9415565475355834e-06,
+        "JetEn": 0.0002788721540127881,
+        "JetRes": 0.00017676950665190816,
+        "MuonEn": 5.844027873536106e-05,
+        "ElectronEn": 0.0,
+        "ElectronRes": 0.0,
+        "UnclusteredEn": 1.7880207451526076e-05,
+        "BtagSF_HFcorr": 8.92923490027897e-05,
+        "BtagSF_HFuncorr": 3.732993718585931e-05,
+        "BtagSF_LFcorr": 1.0905750968959183e-06,
+        "BtagSF_LFuncorr": 7.492071745218709e-07,
+        "others_xsec": 0.0008353131179319462
+      },
+      "syst_error": 0.0009057482724760788,
+      "total_error": 0.0009446944151019028
+    },
+    "WWW": {
+      "events": 0.049533094686921686,
+      "stat_error": 0.0072370789949165095,
+      "systematics": {
+        "L1Prefire": 0.00012182944919914007,
+        "PileupReweight": 0.0004783037584275007,
+        "PileupJetIDSF": 8.22083093225956e-05,
+        "MuonIDSF": 0.00043851707596331835,
+        "DblMuTrigSF": 4.710222128778696e-05,
+        "JetEn": 0.009411205304786563,
+        "JetRes": 0.003039187693502754,
+        "MuonEn": 0.0009057982242666185,
+        "ElectronEn": 0.0,
+        "ElectronRes": 0.0,
+        "UnclusteredEn": 0.0040455718408338726,
+        "BtagSF_HFcorr": 6.430782377719879e-07,
+        "BtagSF_HFuncorr": 2.3213215172290802e-07,
+        "BtagSF_LFcorr": 5.493487697094679e-05,
+        "BtagSF_LFuncorr": 3.9890524931252e-05,
+        "others_xsec": 0.024766547343460843
+      },
+      "syst_error": 0.02699677641676733,
+      "total_error": 0.027949977625672376
+    },
+    "ZZZ": {
+      "events": 0.0013821502943756059,
+      "stat_error": 0.0003163306726348181,
+      "systematics": {
+        "L1Prefire": 3.969602403230965e-06,
+        "PileupReweight": 1.773965050233528e-05,
+        "PileupJetIDSF": 3.950524842366576e-06,
+        "MuonIDSF": 1.271154178539291e-05,
+        "DblMuTrigSF": 1.292748493142426e-06,
+        "JetEn": 6.784229481127113e-05,
+        "JetRes": 5.62937420909293e-05,
+        "MuonEn": 1.4551915228366852e-11,
+        "ElectronEn": 0.0,
+        "ElectronRes": 0.0,
+        "UnclusteredEn": 0.00014664184709545225,
+        "BtagSF_HFcorr": 1.7800761270336807e-05,
+        "BtagSF_HFuncorr": 8.506060112267733e-06,
+        "BtagSF_LFcorr": 2.923021384049207e-06,
+        "BtagSF_LFuncorr": 2.0289080566726625e-06,
+        "others_xsec": 0.0006910751471878029
+      },
+      "syst_error": 0.0007125808357718886,
+      "total_error": 0.0007796387252817549
+    },
+    "tWZ_thadWlep": {
+      "events": 0.0016046236396505265,
+      "stat_error": 0.0002280270984224752,
+      "systematics": {
+        "L1Prefire": 1.1455966159701347e-05,
+        "PileupReweight": 9.188377589453012e-06,
+        "PileupJetIDSF": 4.732717570732348e-06,
+        "MuonIDSF": 1.3388769730227068e-05,
+        "DblMuTrigSF": 1.4295237633632496e-06,
+        "JetEn": 0.0003034255023521837,
+        "JetRes": 3.784642285609152e-05,
+        "MuonEn": 2.7438889446784742e-05,
+        "ElectronEn": 0.0,
+        "ElectronRes": 0.0,
+        "UnclusteredEn": 3.184681372658815e-05,
+        "BtagSF_HFcorr": 7.943488526507281e-05,
+        "BtagSF_HFuncorr": 3.7113786675035954e-05,
+        "BtagSF_LFcorr": 4.594119673129171e-06,
+        "BtagSF_LFuncorr": 3.1624203984392807e-06,
+        "others_xsec": 0.0008023118198252632
+      },
+      "syst_error": 0.0008643544200034245,
+      "total_error": 0.0008939266865881282
     }
   },
   "categories": {
     "nonprompt": {
-      "events": 153.70814782381058,
-      "stat_error": 10.217623611937986,
+      "events": 153.7081477046013,
+      "stat_error": 10.217623611937984,
       "systematics": {
-        "nonprompt_rate": 38.427036955952644
+        "nonprompt_rate": 38.42703692615032
       },
-      "syst_error": 38.427036955952644,
-      "total_error": 39.76225599094426
+      "syst_error": 38.42703692615032,
+      "total_error": 39.7622559621427
     },
     "conv": {
       "events": 286.1592379808426,
@@ -576,37 +576,37 @@
         "BtagSF_HFuncorr": 0.12560367584228516,
         "BtagSF_LFcorr": 0.14064884185791016,
         "BtagSF_LFuncorr": 0.1011495590209961,
-        "conv_rate": 56.08320474624634
+        "conv_rate": 56.284373342990875
       },
-      "syst_error": 57.56475090673477,
-      "total_error": 63.458663851437805
+      "syst_error": 57.76075981977917,
+      "total_error": 63.63652132080738
     },
     "ttX": {
-      "events": 0.16980916867032647,
+      "events": 0.1698091693688184,
       "stat_error": 0.026008296249291907,
       "systematics": {
-        "L1Prefire": 0.0019200387177988887,
-        "PileupReweight": 0.004193435539491475,
-        "PileupJetIDSF": 0.0005492630880326033,
-        "MuonIDSF": 0.0013340308796614408,
-        "DblMuTrigSF": 0.00016062427312135696,
-        "JetEn": 0.03697778470814228,
-        "JetRes": 0.011677242117002606,
-        "MuonEn": 0.0038347557419911027,
+        "L1Prefire": 0.001920037902891636,
+        "PileupReweight": 0.0041934322798624635,
+        "PileupJetIDSF": 0.0005492666969075799,
+        "MuonIDSF": 0.0013340299483388662,
+        "DblMuTrigSF": 0.00016062159556895494,
+        "JetEn": 0.03697778400965035,
+        "JetRes": 0.011677244096063077,
+        "MuonEn": 0.003834755625575781,
         "ElectronEn": 0.0,
         "ElectronRes": 0.0,
-        "UnclusteredEn": 0.014685257221572101,
-        "BtagSF_HFcorr": 0.009942364762537181,
-        "BtagSF_HFuncorr": 0.004314044956117868,
-        "BtagSF_LFcorr": 0.00031075661536306143,
+        "UnclusteredEn": 0.014685257454402745,
+        "BtagSF_HFcorr": 0.00994236464612186,
+        "BtagSF_HFuncorr": 0.004314046585932374,
+        "BtagSF_LFcorr": 0.000310758245177567,
         "BtagSF_LFuncorr": 0.00021743576508015394,
-        "xsec_TTWToLNu": 0.004912700562272221,
+        "xsec_tZq": 0.002217594402281975,
         "xsec_TTZToLLNuNu": 0.00334997218396893,
         "xsec_TTHToNonbb": 0.0020843862293986604,
-        "xsec_tZq": 0.002217594402281975
+        "xsec_TTWToLNu": 0.004912700562272221
       },
-      "syst_error": 0.04381415337201915,
-      "total_error": 0.05095205108234357
+      "syst_error": 0.04381415318281579,
+      "total_error": 0.0509520509196458
     },
     "diboson": {
       "events": 214.09956604242325,
@@ -627,68 +627,68 @@
         "BtagSF_HFuncorr": 0.07799297571182251,
         "BtagSF_LFcorr": 0.10791349411010742,
         "BtagSF_LFuncorr": 0.07811605930328369,
-        "xsec_WZTo3LNu_amcatnlo": 1.3177915755659342,
+        "xsec_WZTo3LNu_amcatnlo": 2.1084665171802044,
         "xsec_ZZTo4L_powheg": 12.57785667013377
       },
-      "syst_error": 15.912621826185164,
-      "total_error": 15.945269728264655
+      "syst_error": 15.997518238796353,
+      "total_error": 16.029993235324547
     },
     "others": {
-      "events": 1.8631902523338795,
+      "events": 1.8631902486085892,
       "stat_error": 0.052821476100319974,
       "systematics": {
-        "L1Prefire": 0.00683414563536644,
-        "PileupReweight": 0.030372224748134613,
+        "L1Prefire": 0.006834123283624649,
+        "PileupReweight": 0.030372239649295807,
         "PileupJetIDSF": 0.002930745482444763,
-        "MuonIDSF": 0.017291061580181122,
-        "DblMuTrigSF": 0.0019141510128974915,
-        "JetEn": 0.07909313216805458,
-        "JetRes": 0.050168152898550034,
-        "MuonEn": 0.012569505721330643,
-        "ElectronEn": 8.894503116607666e-05,
-        "ElectronRes": 8.894503116607666e-05,
-        "UnclusteredEn": 0.049380868673324585,
-        "BtagSF_HFcorr": 0.002680916339159012,
-        "BtagSF_HFuncorr": 0.0014223456382751465,
-        "BtagSF_LFcorr": 0.0020331889390945435,
-        "BtagSF_LFuncorr": 0.0014573633670806885,
+        "MuonIDSF": 0.017291098833084106,
+        "DblMuTrigSF": 0.0019141137599945068,
+        "JetEn": 0.07909312471747398,
+        "JetRes": 0.05016819015145302,
+        "MuonEn": 0.012569490820169449,
+        "ElectronEn": 8.893013000488281e-05,
+        "ElectronRes": 8.893013000488281e-05,
+        "UnclusteredEn": 0.04938089847564697,
+        "BtagSF_HFcorr": 0.0026809237897396088,
+        "BtagSF_HFuncorr": 0.0014223530888557434,
+        "BtagSF_LFcorr": 0.0020331814885139465,
+        "BtagSF_LFuncorr": 0.0014573335647583008,
         "others_xsec": 0.8129325504950285
       },
-      "syst_error": 0.8206852362778637,
-      "total_error": 0.8223833445430845
+      "syst_error": 0.8206852404280398,
+      "total_error": 0.8223833486846911
     }
   },
   "total_background": {
-    "events": 655.9999542236328,
+    "events": 655.9999532699585,
     "stat_error": 28.613718091054327,
     "systematics": {
       "L1Prefire": 1.2206933498382568,
-      "PileupReweight": 6.697022795677185,
+      "PileupReweight": 6.6970237493515015,
       "PileupJetIDSF": 0.408764123916626,
-      "MuonIDSF": 5.5748056173324585,
-      "DblMuTrigSF": 0.5623133182525635,
-      "JetEn": 9.515613198280334,
+      "MuonIDSF": 5.574806571006775,
+      "DblMuTrigSF": 0.5623147487640381,
+      "JetEn": 9.51561415195465,
       "JetRes": 9.893678069114685,
-      "MuonEn": 2.0011547803878784,
+      "MuonEn": 2.001155734062195,
       "ElectronEn": 0.003134012222290039,
       "ElectronRes": 0.0005948543548583984,
-      "UnclusteredEn": 13.534758687019348,
-      "BtagSF_HFcorr": 0.35906291007995605,
-      "BtagSF_HFuncorr": 0.20930182933807373,
-      "BtagSF_LFcorr": 0.2508953809738159,
-      "BtagSF_LFuncorr": 0.18095195293426514,
-      "nonprompt_rate": 38.427036955952644,
-      "conv_rate": 56.08320474624634,
-      "xsec_TTWToLNu": 0.004912700562272221,
+      "UnclusteredEn": 13.534757733345032,
+      "BtagSF_HFcorr": 0.35906195640563965,
+      "BtagSF_HFuncorr": 0.20930087566375732,
+      "BtagSF_LFcorr": 0.2508958578109741,
+      "BtagSF_LFuncorr": 0.18095099925994873,
+      "nonprompt_rate": 38.42703692615032,
+      "conv_rate": 56.284373342990875,
+      "xsec_tZq": 0.002217594402281975,
       "xsec_TTZToLLNuNu": 0.00334997218396893,
       "xsec_TTHToNonbb": 0.0020843862293986604,
-      "xsec_tZq": 0.002217594402281975,
-      "xsec_WZTo3LNu_amcatnlo": 1.3177915755659342,
+      "xsec_TTWToLNu": 0.004912700562272221,
+      "xsec_WZTo3LNu_amcatnlo": 2.1084665171802044,
       "xsec_ZZTo4L_powheg": 12.57785667013377,
       "others_xsec": 0.8129325504950285
     },
-    "syst_error": 72.36269369368212,
-    "total_error": 77.81455070615002
+    "syst_error": 72.53739270688583,
+    "total_error": 77.97703638704989
   },
   "signals": {}
 }

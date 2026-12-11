@@ -127,9 +127,9 @@ template points is:
 |---|---|---|---|---|
 | Baseline MHc70_MA15 | 0.140 | 0.164 | 0.084 | 1.2 |
 | Baseline MHc100_MA60 | 0.196 | 0.256 | 0.131 | 0.8 |
-| Baseline MHc130_MA90 | 0.616 | 0.891 | 0.454 | 0.2 |
+| Baseline MHc130_MA90 | 0.614 | 0.898 | 0.458 | 0.2 |
 | Baseline MHc160_MA155 | 0.296 | 0.441 | 0.225 | 0.4 |
-| ParticleNet MHc160_MA85 | 0.352 | 0.291 | 0.148 | 0.7 |
+| ParticleNet MHc160_MA85 | 0.351 | 0.291 | 0.148 | 0.7 |
 | ParticleNet MHc130_MA90 | 0.477 | 0.582 | 0.297 | 0.3 |
 | ParticleNet MHc100_MA95 | 0.378 | 0.504 | 0.257 | 0.4 |
 
@@ -221,24 +221,27 @@ bundle set and the breakdown set cannot drift.
 ## Results
 
 Measured 2026-08-19 on the frozen production templates (unblind, era
-`All`, channel `Combined`, `interp-signal`). Up-side sigma(r); `syst` is
-`sqrt(total^2 - stat^2)`.
+`All`, channel `Combined`, `interp-signal`); rerun 2026-12-11 with the Run2
+WZ normalization at 12% (tag `PaperV10`, 7.5% state in `PaperV9`) -- the
+table is the 12% one. Only Baseline mHc 130, mA 90 moves visibly (prompt
+norm 0.169 -> 0.175), as expected at the point where WZ matters most.
+Up-side sigma(r); `syst` is `sqrt(total^2 - stat^2)`.
 
 | point | r-hat | total | signal theory | prompt norm | nonprompt norm | experimental | stat | syst |
 |---|---|---|---|---|---|---|---|---|
 | Baseline mHc 70, mA 15 | -0.026 | 0.069 | 0.011 | 0.003 | 0.013 | 0.005 | 0.066 | 0.018 |
 | Baseline mHc 100, mA 60 | -0.089 | 0.116 | 0.011 | 0.009 | 0.028 | 0.006 | 0.112 | 0.032 |
-| Baseline mHc 130, mA 90 | -0.469 | 0.423 | 0.036 | 0.169 | 0.138 | 0.173 | 0.317 | 0.281 |
-| Baseline mHc 160, mA 155 | -0.315 | 0.206 | 0.027 | 0.036 | 0.029 | 0.028 | 0.197 | 0.060 |
-| ParticleNet mHc 100, mA 95 | -0.199 | 0.219 | 0.013 | 0.046 | 0.019 | 0.052 | 0.207 | 0.073 |
-| ParticleNet mHc 130, mA 90 | -0.152 | 0.270 | 0.023 | 0.098 | 0.054 | 0.063 | 0.236 | 0.130 |
-| ParticleNet mHc 160, mA 85 | +0.049 | 0.152 | 0.038 | 0.017 | 0.019 | 0.028 | 0.142 | 0.054 |
+| Baseline mHc 130, mA 90 | -0.484 | 0.426 | 0.038 | 0.175 | 0.138 | 0.174 | 0.317 | 0.285 |
+| Baseline mHc 160, mA 155 | -0.315 | 0.206 | 0.027 | 0.037 | 0.029 | 0.029 | 0.197 | 0.061 |
+| ParticleNet mHc 100, mA 95 | -0.199 | 0.220 | 0.013 | 0.046 | 0.019 | 0.053 | 0.207 | 0.074 |
+| ParticleNet mHc 130, mA 90 | -0.154 | 0.270 | 0.023 | 0.098 | 0.054 | 0.063 | 0.236 | 0.131 |
+| ParticleNet mHc 160, mA 85 | +0.049 | 0.152 | 0.038 | 0.018 | 0.019 | 0.028 | 0.142 | 0.054 |
 
 **The measurement is statistically dominated everywhere.** `stat` is the
 largest component at all seven points, and at five of them the systematic
 part is under a third of the total. The one point where systematics come
-close is Baseline mHc 130, mA 90 -- syst 0.281 against stat 0.317, i.e.
-44% of the variance -- and it is also the point with the largest
+close is Baseline mHc 130, mA 90 -- syst 0.285 against stat 0.317, i.e.
+45% of the variance -- and it is also the point with the largest
 excursion in r-hat. This is the expected picture for a search whose
 categories carry few events, and it is the quantitative statement behind
 the autoMCStats/low-stat machinery in `docs/LOWSTAT.md`.

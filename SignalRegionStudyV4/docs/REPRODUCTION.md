@@ -204,3 +204,80 @@ in the AN:
 
 The AN's Result.tex still quotes the pre-fix (halved) ranges; that edit
 and the figure rebuild happen in the AN session, not here.
+
+## Run2 WZ normalization 12% (2026-12-10)
+
+The Run2 WZ cross-section uncertainty went from 7.5% to 12%
+(`CMS_B2G25013_Norm_WZ_13TeV` 1.075 -> 1.12 in `configs/systematics.{2016preVFP,
+2016postVFP,2017,2018}.json`, `Common/Data/KFactors.json` Run2
+`WZTo3LNu_amcatnlo.xsecErr`). The value is datacard-only: the preprocessed
+samples carry `kFactor` alone, so nothing upstream of the templates moved.
+The ConvSF subtraction uses `xsecErr`, so ConvSF was re-measured (only Run2
+`prompt`/`total` moved; a gate with the old KFactors reproduced the committed
+ConvSF byte-for-byte) and the Run2 SR3Mu conversion lnN updated by
+`round(1 + total, 3)`: 2016preVFP 1.247, 2017 1.197, 2018 1.183.
+
+Previous state: git tag `PaperV9`, local snapshots in `BackUps/PaperV9/`.
+
+Rerun scope, in two tags:
+
+- **PaperV9 -> 12% paper figures (2026-12-10, commit 58a8e1233a).**
+  interp-signal templates + asymptotic limits at all 2467 Baseline and 150
+  ParticleNet points (12 DAGs, exit 0), `collectLimits.py` both arms x
+  BR/xsec x 3 channels (2467/2467, 150/150), then every `plots/Paper/`
+  figure (paper + `_preliminary`).
+- **PaperV10 -- everything else (2026-12-11).** No tracked output that depends
+  on the WZ normalization or the ConvSF is left at 7.5%. Rerun on the same
+  templates: GoF + impacts at every group seed of both arms and
+  `plotGoFPValues.py --all`; FitDiagnostics/postfit at every seed and the
+  postfit summary at every mHc (Baseline, then ParticleNet); ParticleNet score
+  panels at every seed; significance at the template points and over the full
+  grid (7851/7851), `estimateLEE.py` (all channels and `--channels Combined`),
+  the uncertainty breakdown; every per-mHc `plots/{BR,xsec}` panel,
+  `compareMHc`, 2D maps, the V3 overlays and `limit_ratio`; the whole PW set
+  (limit panels incl. the single-channel ones, LR, postfit summary, prefit
+  templates, significance, LEE); the `results/templates/` bundle. Outside V4:
+  TriLepton per-era Run2 + N-1 plots, PW, Run2 sample breakdowns and the 2018
+  `compareHEMVeto` panels; SignalOpimize 2018 medium-b-jet and pT plots. Every
+  collect/plot step now runs through `./doThis.sh` (step list:
+  `./doThis.sh list`).
+
+  Unchanged **by construction**: signal-only outputs (`fits/`, `closure/`,
+  `plots/closure/`, `plots/PW/signal_model/`), Run3-only outputs (the WZ
+  change and the ConvSF move are Run2 only), the frozen V3-reproduction record
+  (`results/repro/` and the single-point mc-signal JSONs
+  `results/json/BR/{All,Run2,Run3}/limits.*.{Baseline,ParticleNet}.json`
+  from the 2026-08-06 M4 check, which already predate `CMS_eff_e_reco`), and
+  V1-V3. **One known exception:** the AN-only SignalOpimize
+  `plots/2018/loose_bjets/` plots stay at 7.5% -- the current PromptAnalyzer
+  samples no longer carry `nB_loose`, so they cannot be regenerated.
+
+  Secondary results barely move (docs/SIGNIFICANCE.md, LEE.md, BREAKDOWN.md
+  carry the 12% numbers): local Z median |dZ| 0.0005 over 7851 fits; the LEE
+  headline is unchanged (+3.75 local -> 2.09 global); the one visible change
+  is ParticleNet Combined mHc 115, 1.75 -> 1.90 global, from its `N_0` ladder
+  dropping 2 -> 1. Breakdown: only Baseline MHc130_MA90 moves (prompt norm
+  0.169 -> 0.175). Saturated GoF p-values move by at most 0.024 (ParticleNet
+  MHc130_MA85 Combined 0.428 -> 0.404); the ParticleNet seed count below
+  p = 0.05 stays 3/45.
+
+  Two hand-made artifacts redone the same way they were first made: the
+  ANv15 `results/templates/*/impacts/impacts_All_Combined_page{1,2}.pdf`
+  (4 points; nothing in the chain writes them) are pages 1 and 2 of the
+  new `impacts_All_Combined.pdf`, split with ghostscript; and the
+  single-channel PW `limit.All.{SR1E2Mu,SR3Mu}.combineMHc.pdf` keep the
+  committed `--ymax 18` ceiling (measured from the PaperV9 PDF; now
+  recorded in `doThis.sh limits`).
+
+Effect, new/PaperV9 over the full grid (Combined): exp0 median 1.000, range
+0.990-1.016 (Baseline) / 1.000-1.013 (ParticleNet); obs 0.992-1.013. Largest
+single-channel shift +1.9% (Baseline SR1E2Mu exp0). Ratios below 1 are the
+`--rRelAcc 0.01` quantization, not physics.
+
+Figures were redrawn with the micromamba `Nano` env (ROOT 6.40.02, cmsstyle
+0.5.0); PaperV9 was ROOT 6.34.04 (retired miniconda). Ink extents agree to
+1-2 px at 60 dpi. The PaperV9 TriLepton `TTZ2E1Mu/ZCand_mass_preliminary.pdf`
+was stale (80-100 GeV zoom from older code); the new one has the paper
+panel's 60-120 GeV range. TriLepton paper panels are drawn with
+`--no-legends` (standalone legend panels), the preliminary ones with in-plot
+legends.
