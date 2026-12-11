@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Private-work (thesis) version of the GA best-model training curves.
 
-Same three panels as visualizeMultiClass.plot_training_curves (cross-entropy
-loss, distance-correlation term, multiclass accuracy against the epoch, for
-the training and validation folds, with the selected epoch marked), read
-from the cached history in GAOptim/<channel>/<masspoint>/fold-<k>/best_model/
-model_info.json. Nothing is retrained; only the labels change:
+Two cmsstyle plots per mass point, against the epoch, with the selected epoch
+marked. Validation curves are solid, training curves dashed.
 
-  - "Private work (CMS simulation)" above the first panel and the mass point
-    above the last one,
-  - the middle panel's quantity is called dCor(s_sig, m_1) + dCor(s_sig, m_2),
-    the term of the thesis loss (Eq. pnet_decorrelation_loss) before the
-    lambda weight (WeightedLoss.disco_term),
-  - "Training" / "Validation" / "Selected epoch (N)", no panel titles,
-  - PDF output: plots/PW/training_curves/<masspoint>/training_curves.pdf.
+  - loss terms: the cross-entropy loss and the distance-correlation term
+    dCor(s_sig, m_1) + dCor(s_sig, m_2) of the thesis loss
+    (Eq. pnet_decorrelation_loss) before the lambda weight
+    (WeightedLoss.disco_term), one colour each,
+  - accuracy: the multiclass accuracy.
+
+The history is read from the cached
+GAOptim/<channel>/<masspoint>/fold-<k>/best_model/model_info.json; nothing is
+retrained. "Private work (CMS simulation)" (cmsstyle, iPos=11), the mass point
+below it. PDF output:
+plots/PW/training_curves/<masspoint>/training_curves_{loss,acc}.pdf.
 
   python3 plotThesisTrainingCurves.py --masspoints MHc100_MA95 MHc130_MA90 MHc160_MA85
 """
@@ -22,17 +23,55 @@ import json
 import os
 
 import ROOT
+import cmsstyle as CMS
 
 ROOT.gROOT.SetBatch(True)
 
 MODULE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRIVATE_WORK_TEXT = "Private work (CMS simulation)"
 
-PANELS = (
-    ("ce_loss", "Cross-entropy loss"),
-    ("disco_term", "dCor(s_{sig}, m_{1}) + dCor(s_{sig}, m_{2})"),
-    ("acc", "Accuracy"),
+# Same palette as plotThesisClassifierStudies.py.
+CE_COLOR = ROOT.TColor.GetColor("#3f90da")
+DCOR_COLOR = ROOT.TColor.GetColor("#e76300")
+ACC_COLOR = ROOT.TColor.GetColor("#832db6")
+EPOCH_COLOR = ROOT.kGray + 2
+VALID_STYLE, TRAIN_STYLE = 1, 2
+
+# (output key, y title, [(history key, legend label or None, colour)])
+PLOTS = (
+    ("loss", "Loss term", [("ce_loss", "Cross-entropy", CE_COLOR),
+                           ("disco_term", "Distance correlation", DCOR_COLOR)]),
+    ("acc", "Accuracy", [("acc", None, ACC_COLOR)]),
 )
+
+# The curves fill the lower part of the frame; the label block (private-work
+# line, mass point, legends) sits in the upper part. The frame top is set so
+# the highest point lands at DATA_TOP of the frame height.
+DATA_TOP = 0.52
+# Info block (mass point and legend) at the positions and sizes of the PAS
+# ROC plots (plotPaperROCs.py MASS_LABEL_*, PLOT_LEGEND_* before the CWR
+# enlargement: text 0.034, width 0.44), which share the thesis figure.
+MASS_LABEL_POS = (0.20, 0.762)
+MASS_LABEL_TEXT_SIZE = 0.040
+LEG_LEFT = 0.19
+LEG_TOP = 0.715
+LEG_TEXT_SIZE = 0.034
+LEG_ROW = 1.45 * LEG_TEXT_SIZE
+LEG_SYMBOL_WIDTH = 0.16 * 0.44  # PLOT_LEGEND_MARGIN x PLOT_LEGEND_WIDTH
+
+
+def make_legend(x1, x2, n_rows):
+    leg = CMS.cmsLeg(x1, LEG_TOP - LEG_ROW * n_rows, x2, LEG_TOP, textSize=LEG_TEXT_SIZE)
+    leg.SetMargin(LEG_SYMBOL_WIDTH / (x2 - x1))
+    return leg
+
+
+def style():
+    CMS.setCMSStyle()
+    CMS.SetExtraText("")
+    CMS.SetCmsText(PRIVATE_WORK_TEXT, font=52, size=0.75 * 0.76)
+    CMS.SetLumi(None, run="")
+    CMS.SetEnergy(0, unit="13/13.6 TeV")
 
 
 def masspoint_label(masspoint):
@@ -41,123 +80,105 @@ def masspoint_label(masspoint):
             f"{ma.replace('MA', '')}) GeV")
 
 
-def series(history, key):
-    if key == "acc":
-        return history["train_acc"], history["valid_acc"]
-    return history[f"train_{key}"], history[f"valid_{key}"]
-
-
-def styled_graph(xs, ys, color, marker):
+def graph(xs, ys, color, line_style):
     g = ROOT.TGraph(len(xs))
     for i, (x, y) in enumerate(zip(xs, ys)):
         g.SetPoint(i, x, y)
     g.SetLineColor(color)
-    # The 2100 x 600 canvas is printed on a ~20 cm page, where width 2 reads
-    # as a heavy stroke; 1 matches the look of the diagnostic PNG.
-    g.SetLineWidth(1)
-    g.SetMarkerColor(color)
-    g.SetMarkerStyle(marker)
-    g.SetMarkerSize(0.8)
+    g.SetLineWidth(3)
+    g.SetLineStyle(line_style)
     return g
 
 
-def plot(info_path, masspoint, output):
+def legend_line(color, line_style, width=3):
+    """Line-only proxy for a legend entry."""
+    line = ROOT.TLine()
+    line.SetLineColor(color)
+    line.SetLineStyle(line_style)
+    line.SetLineWidth(width)
+    return line
+
+
+def plot_one(history, best_epoch, masspoint, ytitle, series, output):
+    epochs = history["epoch"]
+    values = [v for key, _, _ in series
+              for v in history[f"train_{key}"] + history[f"valid_{key}"]]
+    lo, hi = min(values), max(values)
+    span = hi - lo if hi > lo else 0.1
+    ymin = lo - 0.1 * span
+    ymax = ymin + (hi - ymin) / DATA_TOP
+    xmax = max(epochs) + 1
+
+    canv = CMS.cmsCanvas(f"c_{masspoint}_{output}", 0, xmax, ymin, ymax, "Epoch", ytitle,
+                         square=True, iPos=11, extraSpace=0.0)  # as plotPaperROCs.py
+    keep = []
+    for key, _, color in series:
+        for prefix, line_style in (("train", TRAIN_STYLE), ("valid", VALID_STYLE)):
+            g = graph(epochs, history[f"{prefix}_{key}"], color, line_style)
+            g.Draw("L SAME")
+            keep.append(g)
+
+    epoch_line = None
+    if best_epoch >= 0:
+        epoch_line = ROOT.TLine(best_epoch, ymin, best_epoch, ymax)
+        epoch_line.SetLineColor(EPOCH_COLOR)
+        epoch_line.SetLineWidth(2)
+        epoch_line.SetLineStyle(3)
+        epoch_line.Draw()
+        keep.append(epoch_line)
+
+    latex = ROOT.TLatex()
+    latex.SetNDC()
+    latex.SetTextFont(42)
+    latex.SetTextSize(MASS_LABEL_TEXT_SIZE)
+    latex.SetTextAlign(12)
+    latex.DrawLatex(*MASS_LABEL_POS, masspoint_label(masspoint))
+
+    # Line style (validation / training) in black when the colour carries the
+    # quantity; in the quantity's colour when there is only one quantity.
+    style_color = ROOT.kBlack if len(series) > 1 else series[0][2]
+    style_entries = [(legend_line(style_color, VALID_STYLE), "Validation"),
+                     (legend_line(style_color, TRAIN_STYLE), "Training")]
+    epoch_entry = ([(epoch_line, f"Selected epoch ({best_epoch})")]
+                   if epoch_line is not None else [])
+
+    if len(series) > 1:
+        # Left column: the quantities (colour) and the selected epoch; right
+        # column: the line styles. The long "Selected epoch (N)" label stays
+        # in the left column so the right one clears the frame.
+        leg_q = make_legend(LEG_LEFT, LEG_LEFT + 0.40, len(series) + len(epoch_entry))
+        for key, label, color in series:
+            proxy = legend_line(color, VALID_STYLE)
+            keep.append(proxy)
+            leg_q.AddEntry(proxy, label, "L")
+        for obj, label in epoch_entry:
+            leg_q.AddEntry(obj, label, "L")
+        leg_q.Draw()
+        leg_s = make_legend(LEG_LEFT + 0.44, LEG_LEFT + 0.68, len(style_entries))
+    else:
+        style_entries += epoch_entry
+        leg_s = make_legend(LEG_LEFT, LEG_LEFT + 0.44, len(style_entries))
+    for obj, label in style_entries:
+        keep.append(obj)
+        leg_s.AddEntry(obj, label, "L")
+    leg_s.Draw()
+
+    canv.RedrawAxis()
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    CMS.SaveCanvas(canv, output, close=True)
+
+
+def plot(info_path, masspoint, outdir):
     with open(info_path) as f:
         info = json.load(f)
     history = info["epoch_history"]
-    epochs = history["epoch"]
     best_epoch = info.get("training_summary", {}).get("best_epoch", -1)
-
-    # Plain ROOT style with Helvetica, as the diagnostic plot (cmsstyle's
-    # global style thickens the lines and grid in the PDF).
-    ROOT.gStyle.SetOptStat(0)
-    ROOT.gStyle.SetOptTitle(0)
-    ROOT.gStyle.SetTextFont(42)
-    ROOT.gStyle.SetLabelFont(42, "XYZ")
-    ROOT.gStyle.SetTitleFont(42, "XYZ")
-    ROOT.gStyle.SetGridColor(ROOT.kGray)
-    canvas = ROOT.TCanvas("c_training", "", 2100, 600)
-    canvas.Divide(3, 1, 0.01, 0.01)
-    keep = []
-
-    for ipad, (key, ytitle) in enumerate(PANELS, start=1):
-        pad = canvas.cd(ipad)
-        pad.SetLeftMargin(0.15)
-        pad.SetRightMargin(0.05)
-        pad.SetTopMargin(0.09)
-        pad.SetBottomMargin(0.13)
-        pad.SetGrid()
-
-        train, valid = series(history, key)
-        lo, hi = min(min(train), min(valid)), max(max(train), max(valid))
-        span = hi - lo if hi > lo else 0.1
-        ymin = max(0.0, lo - 0.1 * span)
-        ymax = hi + 0.1 * span
-        if key == "acc":
-            ymax = min(1.0, ymax)
-
-        frame = pad.DrawFrame(min(epochs), ymin, max(epochs), ymax)
-        frame.SetTitle("")
-        frame.GetXaxis().SetTitle("Epoch")
-        frame.GetYaxis().SetTitle(ytitle)
-        frame.GetXaxis().SetTitleSize(0.05)
-        frame.GetYaxis().SetTitleSize(0.045 if key == "disco_term" else 0.05)
-        frame.GetXaxis().SetLabelSize(0.045)
-        frame.GetYaxis().SetLabelSize(0.045)
-        frame.GetXaxis().SetTitleOffset(1.1)
-        frame.GetYaxis().SetTitleOffset(1.5)
-
-        g_train = styled_graph(epochs, train, ROOT.kBlue, 20)
-        g_valid = styled_graph(epochs, valid, ROOT.kRed, 21)
-        g_train.Draw("LP SAME")
-        g_valid.Draw("LP SAME")
-        keep += [frame, g_train, g_valid]
-
-        line = None
-        if best_epoch >= 0:
-            line = ROOT.TLine(best_epoch, ymin, best_epoch, ymax)
-            line.SetLineColor(ROOT.kGreen + 2)
-            line.SetLineWidth(2)
-            line.SetLineStyle(2)
-            line.Draw()
-            keep.append(line)
-
-        box = (0.45, 0.18, 0.93, 0.42) if key == "acc" else (0.45, 0.64, 0.93, 0.88)
-        leg = ROOT.TLegend(*box)
-        leg.SetBorderSize(0)
-        # Transparent: an opaque box would hide the selected-epoch line.
-        leg.SetFillStyle(0)
-        leg.SetTextFont(42)
-        leg.SetTextSize(0.045)
-        leg.AddEntry(g_train, "Training", "LP")
-        leg.AddEntry(g_valid, "Validation", "LP")
-        if line is not None:
-            leg.AddEntry(line, f"Selected epoch ({best_epoch})", "L")
-        leg.Draw()
-        keep.append(leg)
-
-        lat = ROOT.TLatex()
-        lat.SetNDC(True)
-        lat.SetTextSize(0.05)
-        if ipad == 1:
-            lat.SetTextFont(52)
-            lat.SetTextAlign(11)
-            lat.DrawLatex(pad.GetLeftMargin(), 1 - 0.8 * pad.GetTopMargin(),
-                          PRIVATE_WORK_TEXT)
-        if ipad == len(PANELS):
-            lat.SetTextFont(42)
-            lat.SetTextAlign(31)
-            lat.DrawLatex(1 - pad.GetRightMargin(), 1 - 0.8 * pad.GetTopMargin(),
-                          masspoint_label(masspoint))
-        keep.append(lat)
-        pad.RedrawAxis()
-        pad.Update()
-
-    os.makedirs(os.path.dirname(output), exist_ok=True)
-    # A landscape canvas otherwise comes out as a rotated (/Rotate 90) page
-    # (same fix as MeasFakeRateV4/python/plotPaperFakeRate.py).
-    canvas.Print(output, "pdf Portrait")
-    canvas.Close()
+    outputs = []
+    for name, ytitle, series in PLOTS:
+        output = os.path.join(outdir, f"training_curves_{name}.pdf")
+        plot_one(history, best_epoch, masspoint, ytitle, series, output)
+        outputs.append(output)
+    return outputs
 
 
 def main():
@@ -170,14 +191,14 @@ def main():
     parser.add_argument("--base-dir", default="GAOptim")
     args = parser.parse_args()
 
+    style()
     for mp in args.masspoints:
         info_path = os.path.join(MODULE_DIR, args.base_dir, args.channel, mp,
                                  f"fold-{args.fold}", "best_model",
                                  "model_info.json")
-        output = os.path.join(MODULE_DIR, "plots", "PW", "training_curves", mp,
-                              "training_curves.pdf")
-        plot(info_path, mp, output)
-        print(f"Wrote {output}")
+        outdir = os.path.join(MODULE_DIR, "plots", "PW", "training_curves", mp)
+        for output in plot(info_path, mp, outdir):
+            print(f"Wrote {output}")
 
 
 if __name__ == "__main__":

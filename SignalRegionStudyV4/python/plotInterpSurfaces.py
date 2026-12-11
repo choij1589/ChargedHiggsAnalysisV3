@@ -50,6 +50,9 @@ G_HEADROOM_FACTOR = 10.0
 # of a family then shares one axis and can be compared by eye.
 F_WINDOW_YRANGE = (0.0, 2.0)
 K_ERA_YRANGE = (0.0, 1.0)
+# Shape surfaces without the in-plot legend: highest entry at 72% of the
+# frame, the top left to the private-work label and the channel.
+SHAPE_DATA_TOP = 0.72
 
 
 def _surface_curve(rec, grid, logspace=False, logit=False):
@@ -99,7 +102,10 @@ def plot_shape_surfaces(mhcs, outdir, max_error_frac):
                  interp_plot_utils.channel_label(cat)), "m_{A} [GeV]",
                 interp_plot_utils.param_title(param), per_mhc, outdir,
                 f"surface.shape.{cat}.{param}", period, headroom_factor=2.0,
-                max_error_frac=max_error_frac)
+                max_error_frac=max_error_frac,
+                # Without the in-plot legend (thesis grid, --no-legend) only
+                # the label block needs room: the axis follows the data.
+                data_top=None if interp_plot_utils.SURFACE_LEGEND else SHAPE_DATA_TOP)
 
 
 def _measured_era_shares(study_yields, src, eras):

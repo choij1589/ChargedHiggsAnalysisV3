@@ -848,7 +848,7 @@ def write_surface_legend_panel(keys, outdir, name="legend",
 def plot_surface_slices(title, xtitle, ytitle, series, outdir, name,
                         period_or_era, logy=False, headroom_factor=None,
                         max_error_frac=None, legend_label=mhc_legend_label,
-                        key_order=None, yrange=None):
+                        key_order=None, yrange=None, data_top=None):
     """One curve per series key plus that series' measured points.
 
     The readable way to show a (mHc, mA) surface to a physicist: the seven
@@ -870,6 +870,10 @@ def plot_surface_slices(title, xtitle, ytitle, series, outdir, name,
     key_order: draw order; sorted(series) when unset.
     yrange: explicit (ymin, ymax), overriding the automatic range — for
     quantities with a natural fixed scale.
+    data_top: linear axis fitted to the data instead, with the highest entry
+    at this fraction of the frame height (the rest is left to the labels);
+    takes precedence over headroom_factor. A non-negative quantity keeps a
+    non-negative axis.
     """
     xs_all, ys_all = [], []
     for block in series.values():
@@ -894,6 +898,11 @@ def plot_surface_slices(title, xtitle, ytitle, series, outdir, name,
     pad = 0.10 * (hi - lo) if hi > lo else max(abs(hi), 1.0) * 0.1
     if yrange is not None:
         ymin, ymax = yrange
+    elif data_top is not None and not logy:
+        ymin = lo - pad
+        if lo >= 0:
+            ymin = max(ymin, 0.0)
+        ymax = ymin + (hi - ymin) / data_top
     elif logy:
         ymin = max(lo * 0.5, 1e-6)
         ymax = hi * (headroom_factor if headroom_factor is not None else 2.0)
